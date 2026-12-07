@@ -9,6 +9,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class ActualiteForm
@@ -41,6 +42,21 @@ class ActualiteForm
                     ->default(\App\Enums\StatutActualite::Brouillon)
                     ->live(),
                 DateTimePicker::make('published_at')->visible(fn(callable $get) => $get('statut') === \App\Enums\StatutActualite::Publie),
+                Section::make('Apparence dans Google et sur les réseaux sociaux')
+                    ->description('Facultatif. Vide : le titre et le résumé de l\'article sont utilisés.')
+                    ->collapsed()
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('meta_titre')
+                            ->label('Titre affiché dans Google')
+                            ->helperText('Idéalement 50 à 60 caractères.')
+                            ->maxLength(70),
+                        Textarea::make('meta_description')
+                            ->label('Résumé affiché sous le titre')
+                            ->helperText('Idéalement 120 à 155 caractères.')
+                            ->maxLength(320)
+                            ->rows(3),
+                    ]),
             ]);
     }
 }

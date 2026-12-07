@@ -25,6 +25,7 @@ class Edition extends Model
     'image_couverture',
     'affiche',
     'parrain',
+    'mot_president',
 ];
 
     protected $casts = [

@@ -13,12 +13,11 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
+use App\Support\Seo;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.site')]
-#[Title('Inscription - FFACI')]
 class FormulaireInscription extends Component
 {
     use WithFileUploads;
@@ -33,6 +32,7 @@ class FormulaireInscription extends Component
     public ?string $email = null;
     public ?string $date_naissance = null;
     public ?int $pays_id = null;
+    public bool $consentement = false;
 
     public bool $inscriptionReussie = false;
     public ?string $numeroInscription = null;
@@ -189,6 +189,7 @@ class FormulaireInscription extends Component
             'pays_id' => ['required', 'exists:pays,id'],
             'email' => ['nullable', 'email', 'max:255'],
             'date_naissance' => ['nullable', 'date', 'before:today'],
+            'consentement' => ['accepted'],
         ];
     }
 
@@ -196,6 +197,7 @@ class FormulaireInscription extends Component
         'whatsapp.regex' => 'Le numéro WhatsApp n\'est pas valide.',
         'parcours_id.required' => 'Merci de choisir un parcours.',
         'pays_id.required' => 'La nationalité est obligatoire.',
+        'consentement.accepted' => 'Merci de cocher cette case pour valider votre inscription.',
     ];
 
     public function inscrire(): void
@@ -228,6 +230,7 @@ class FormulaireInscription extends Component
             'sexe' => $this->sexe,
             'email' => $this->email,
             'date_naissance' => $this->date_naissance,
+            'consentement_at' => now(),
         ]);
 
         $this->numeroInscription = $participant->numero_inscription;
@@ -236,6 +239,8 @@ class FormulaireInscription extends Component
 
     public function render()
     {
-        return view('livewire.formulaire-inscription');
+        return view('livewire.formulaire-inscription')->layoutData([
+            'seo' => Seo::page('inscription', 'Inscription', ['Inscription' => Seo::route('inscription')]),
+        ]);
     }
 }

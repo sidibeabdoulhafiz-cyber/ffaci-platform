@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Galerie;
+use App\Support\Seo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -20,7 +21,17 @@ class GalerieDetail extends Component
 
     public function render()
     {
-        return view('livewire.pages.galerie-detail')
-            ->layoutData(['title' => $this->galerie->nom]);
+        $g = $this->galerie;
+        $seo = new Seo(
+            titre: $g->nom.' — Galerie photos',
+            description: $g->description,
+            image: $g->couverture ?: $g->photos->first()?->image,
+            fil: [
+                'Galerie' => Seo::route('galerie'),
+                $g->nom => Seo::route('galerie.show', $g),
+            ],
+        );
+
+        return view('livewire.pages.galerie-detail')->layoutData(['seo' => $seo]);
     }
 }

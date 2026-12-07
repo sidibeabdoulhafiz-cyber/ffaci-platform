@@ -19,7 +19,7 @@
                 Merci {{ $prenom }}, votre inscription à la Foulée FFACI a bien été enregistrée.
             </p>
 
-            <div class="border-2 border-dashed border-orange-400 rounded-lg p-6 bg-orange-50 mb-8">
+            <div class="border-2 border-dashed border-coffaci-turquoise rounded-lg p-6 bg-coffaci-turquoise/10 mb-8">
                 <p class="font-mono-tag text-xs text-gray-500 uppercase mb-2">Votre numéro d'inscription</p>
                 <p class="font-display font-bold text-2xl text-gray-800 tracking-wide">
                     {{ $numeroInscription }}
@@ -33,7 +33,7 @@
             </p>
 
             <a href="{{ route('accueil') }}"
-                class="inline-block bg-green-600 text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-orange-500 transition">
+                class="inline-block bg-coffaci-violet text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-coffaci-violet-fonce transition">
                 Retour à l'accueil
             </a>
         </div>
@@ -44,12 +44,12 @@
         <div class="grid grid-cols-2 gap-3 mb-6">
             <button type="button" wire:click="choisirMode('classique')"
                 class="border rounded-lg py-3 px-4 text-sm font-medium transition
-                {{ $modeInscription === 'classique' ? 'border-green-600 bg-green-50 text-gray-800' : 'border-gray-300 text-gray-500' }}">
+                {{ $modeInscription === 'classique' ? 'border-coffaci-violet bg-coffaci-violet/5 text-gray-800' : 'border-gray-300 text-gray-500' }}">
                 Inscription classique
             </button>
             <button type="button" wire:click="choisirMode('rapide')"
                 class="border rounded-lg py-3 px-4 text-sm font-medium transition
-                {{ $modeInscription === 'rapide' ? 'border-orange-500 bg-orange-50 text-gray-800' : 'border-gray-300 text-gray-500' }}">
+                {{ $modeInscription === 'rapide' ? 'border-coffaci-turquoise bg-coffaci-turquoise/10 text-gray-800' : 'border-gray-300 text-gray-500' }}">
                 ⚡ Scan de CNI (rapide)
             </button>
         </div>
@@ -66,7 +66,7 @@
             {{-- ============================ --}}
             <div class="border border-gray-200 rounded-lg p-6 text-center mb-6">
                 <div
-                    class="w-14 h-14 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-4">
+                    class="w-14 h-14 rounded-full bg-coffaci-turquoise/10 text-coffaci-violet flex items-center justify-center mx-auto mb-4">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -81,7 +81,7 @@
                 <input type="file" id="photoCni" wire:model="photoCni" accept="image/*" capture="environment"
                     class="hidden">
                 <label for="photoCni"
-                    class="inline-block border border-gray-300 rounded-md px-6 py-2.5 text-sm font-medium text-gray-700 cursor-pointer hover:border-orange-400 transition">
+                    class="inline-block border border-gray-300 rounded-md px-6 py-2.5 text-sm font-medium text-gray-700 cursor-pointer hover:border-coffaci-turquoise transition">
                     Prendre une photo / choisir un fichier
                 </label>
 
@@ -107,7 +107,7 @@
                 @if ($photoCni)
                     <button type="button" wire:click="analyserCni" wire:loading.attr="disabled"
                         wire:target="analyserCni"
-                        class="w-full bg-orange-500 text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-green-600 transition disabled:opacity-50 mt-4">
+                        class="w-full bg-coffaci-violet text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-coffaci-violet-fonce transition disabled:opacity-50 mt-4">
                         <span wire:loading.remove wire:target="analyserCni">Analyser ma CNI</span>
                         <span wire:loading wire:target="analyserCni">Analyse en cours...</span>
                     </button>
@@ -141,7 +141,7 @@
                 <div>
                     <label class="text-sm font-medium text-gray-700">Nom</label>
                     <input type="text" wire:model="nom" autocomplete="family-name"
-                        class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                        class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                     @error('nom')
                         <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                     @enderror
@@ -149,7 +149,7 @@
                 <div>
                     <label class="text-sm font-medium text-gray-700">Prénom</label>
                     <input type="text" wire:model="prenom" autocomplete="given-name"
-                        class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                        class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                     @error('prenom')
                         <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                     @enderror
@@ -160,7 +160,7 @@
             <div>
                 <label class="text-sm font-medium text-gray-700">Nationalité</label>
                 <select wire:model="pays_id"
-                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                     <option value="">Sélectionnez...</option>
                     @foreach ($this->paysListe as $pays)
                         <option value="{{ $pays->id }}">{{ $pays->nom }}</option>
@@ -181,7 +181,7 @@
                 </label>
                 <input type="tel" wire:model="whatsapp" placeholder="Ex: 0700000000" autocomplete="tel"
                     inputmode="tel"
-                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                 <p class="text-xs text-gray-400 mt-1">Vous serez contacté uniquement via ce numéro.</p>
                 @error('whatsapp')
                     <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
@@ -196,10 +196,10 @@
                         @php $valeur = $option->value ?? $option->name; @endphp
                         <label for="sexe_{{ $valeur }}"
                             class="flex items-center gap-3 border rounded-md px-4 py-3 text-sm cursor-pointer transition
-                                   {{ $sexe === $valeur ? 'border-green-600 bg-green-50 text-gray-800 font-medium' : 'border-gray-300 text-gray-600 hover:border-gray-400' }}">
+                                   {{ $sexe === $valeur ? 'border-coffaci-violet bg-green-50 text-gray-800 font-medium' : 'border-gray-300 text-gray-600 hover:border-gray-400' }}">
                             <input type="radio" id="sexe_{{ $valeur }}" wire:model.live="sexe"
                                 value="{{ $valeur }}"
-                                class="w-4 h-4 text-green-600 focus:ring-green-600 border-gray-300">
+                                class="w-4 h-4 text-coffaci-violet focus:ring-coffaci-turquoise border-gray-300">
                             {{ ucfirst($valeur) }}
                         </label>
                     @endforeach
@@ -213,7 +213,7 @@
             <div>
                 <label class="text-sm font-medium text-gray-700">Parcours</label>
                 <select wire:model="parcours_id"
-                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                     <option value="">Sélectionnez...</option>
                     @foreach ($this->parcoursListe as $parcours)
                         <option value="{{ $parcours->id }}">
@@ -235,7 +235,7 @@
                     <div>
                         <label class="text-sm font-medium text-gray-700">Numéro de CNI (facultatif)</label>
                         <input type="text" wire:model="numero_cni" placeholder="CI006043068"
-                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                         @error('numero_cni')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -243,7 +243,7 @@
                     <div>
                         <label class="text-sm font-medium text-gray-700">Email</label>
                         <input type="email" wire:model="email" autocomplete="email"
-                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                         @error('email')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -251,7 +251,7 @@
                     <div>
                         <label class="text-sm font-medium text-gray-700">Date de naissance</label>
                         <input type="date" wire:model.live="date_naissance"
-                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise focus:border-transparent">
                         @if ($this->age !== null)
                             <p class="text-xs text-gray-400 mt-1">Âge calculé : {{ $this->age }} ans</p>
                         @endif
@@ -262,8 +262,22 @@
                 </div>
             </details>
 
+            <div>
+                <label for="consentement" class="flex items-start gap-3 text-sm text-gray-600 leading-relaxed cursor-pointer">
+                    <input type="checkbox" id="consentement" wire:model="consentement"
+                        class="mt-0.5 w-5 h-5 shrink-0 rounded border-gray-300 text-coffaci-violet focus:ring-coffaci-turquoise">
+                    <span>
+                        J'accepte que les informations saisies soient utilisées par le {{ \App\Models\ParametreSite::current()->nom_plateforme }}
+                        pour gérer mon inscription et l'organisation de la course.
+                    </span>
+                </label>
+                @error('consentement')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             <button type="submit" wire:loading.attr="disabled" wire:target="inscrire"
-                class="w-full bg-orange-500 text-white font-semibold px-6 py-4 rounded-md text-base hover:bg-green-600 transition disabled:opacity-50 mt-2">
+                class="w-full bg-coffaci-violet text-white font-semibold px-6 py-4 rounded-md text-base hover:bg-coffaci-violet-fonce transition disabled:opacity-50 mt-2">
                 <span wire:loading.remove wire:target="inscrire">Valider mon inscription</span>
                 <span wire:loading wire:target="inscrire">Inscription en cours...</span>
             </button>

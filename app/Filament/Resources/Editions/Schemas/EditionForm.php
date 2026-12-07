@@ -33,6 +33,10 @@ class EditionForm
                     ->label('Parrain de l\'édition')
                     ->placeholder('Ex: Téné Birahima Ouattara, Vice-Premier Ministre, Ministre de la Défense')
                     ->columnSpanFull(),
+                Textarea::make('mot_president')
+                    ->label('Le mot du président')
+                    ->rows(4)
+                    ->columnSpanFull(),
                 DatePicker::make('date_debut')
                     ->required(),
                 DatePicker::make('date_fin'),

@@ -3,18 +3,28 @@
 namespace App\Livewire\Pages;
 
 use App\Models\ParametreSite;
+use App\Support\Seo;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.site')]
-#[Title('Contact')]
 class Contact extends Component
 {
+    /** Maximum messages per visitor (IP) per window. */
+    public const LIMITE_ENVOIS = 3;
+
+    public const FENETRE_SECONDES = 600;
+
     public string $nom = '';
+
     public string $email = '';
+
     public string $message = '';
+
+    /** Honeypot: hidden from people, filled in by bots. */
+    public string $site_web = '';
 
     public bool $envoye = false;
 
@@ -29,7 +39,24 @@ class Contact extends Component
 
     public function envoyer(): void
     {
+        // Bots that fill the hidden field get the success screen and nothing is sent.
+        if ($this->site_web !== '') {
+            $this->reset(['nom', 'email', 'message', 'site_web']);
+            $this->envoye = true;
+
+            return;
+        }
+
         $this->validate();
+
+        $cle = 'contact:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($cle, self::LIMITE_ENVOIS)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cle) / 60);
+            $this->addError('message', "Vous avez envoyé plusieurs messages en peu de temps. Merci de réessayer dans {$minutes} minute(s).");
+
+            return;
+        }
+        RateLimiter::hit($cle, self::FENETRE_SECONDES);
 
         $destinataire = ParametreSite::current()->email_contact;
 
@@ -38,7 +65,7 @@ class Contact extends Component
                 "Nom : {$this->nom}\nEmail : {$this->email}\n\n{$this->message}",
                 function ($mail) use ($destinataire) {
                     $mail->to($destinataire)
-                        ->subject('Nouveau message depuis le site COFFACI')
+                        ->subject('Nouveau message depuis le site '.ParametreSite::current()->nom_plateforme)
                         ->replyTo($this->email, $this->nom);
                 }
             );
@@ -55,6 +82,8 @@ class Contact extends Component
 
     public function render()
     {
-        return view('livewire.pages.contact');
+        return view('livewire.pages.contact')->layoutData([
+            'seo' => Seo::page('contact', 'Contact', ['Contact' => Seo::route('contact')]),
+        ]);
     }
 }

@@ -3,7 +3,7 @@
     <section class="relative overflow-hidden min-h-[60vh] flex items-center">
         @if ($this->parametre->image_couverture)
             <div class="absolute inset-0">
-                <img
+                <img fetchpriority="high"
                     src="{{ Storage::url($this->parametre->image_couverture) }}"
                     alt="{{ $this->parametre->nom_plateforme }}"
                     class="w-full h-full object-cover">
@@ -31,9 +31,9 @@
 
     {{-- Ruban tricolore — signature du site, utilisée une seule fois en transition --}}
     <div class="flex h-1.5 w-full" aria-hidden="true">
-        <span class="flex-1" style="background-color: var(--ffaci-orange);"></span>
+        <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
         <span class="flex-1 bg-white"></span>
-        <span class="flex-1" style="background-color: var(--ffaci-green);"></span>
+        <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
     </div>
 
     {{-- Qui sommes-nous --}}
@@ -85,19 +85,19 @@
     <section class="bg-gray-50 py-16 border-y border-gray-200">
         <div class="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-                <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-orange);">2022</p>
+                <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">2022</p>
                 <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Année de création</p>
             </div>
             <div>
-                <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-green);">Milliers</p>
+                <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">Milliers</p>
                 <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">De participants par édition</p>
             </div>
             <div>
-                <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-orange);">FDS +</p>
+                <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">FDS +</p>
                 <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Société civile</p>
             </div>
             <div>
-                <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-green);">4</p>
+                <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">4</p>
                 <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Valeurs fondamentales</p>
             </div>
         </div>
@@ -127,7 +127,7 @@
                     "Promouvoir la diplomatie sportive comme vecteur de paix, de coopération et de rayonnement",
                 ] as $mission)
                     <li class="flex items-start gap-3">
-                        <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center" style="background-color: var(--ffaci-green);">
+                        <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center" style="background-color: var(--coffaci-violet);">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                             </svg>
@@ -157,7 +157,7 @@
 
             <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="bg-white rounded-2xl border border-gray-200 p-7 hover:shadow-xl transition motion-safe:hover:-translate-y-1">
-                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--ffaci-orange);">01</p>
+                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--coffaci-turquoise);">01</p>
                     <h3 class="mt-3 font-display font-semibold text-lg text-coffaci-violet">
                         Randonnées civilo-militaires
                     </h3>
@@ -167,7 +167,7 @@
                 </div>
 
                 <div class="bg-white rounded-2xl border border-gray-200 p-7 hover:shadow-xl transition motion-safe:hover:-translate-y-1">
-                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--ffaci-green);">02</p>
+                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--coffaci-violet);">02</p>
                     <h3 class="mt-3 font-display font-semibold text-lg text-coffaci-violet">
                         Forums et ateliers
                     </h3>
@@ -177,7 +177,7 @@
                 </div>
 
                 <div class="bg-white rounded-2xl border border-gray-200 p-7 hover:shadow-xl transition motion-safe:hover:-translate-y-1">
-                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--ffaci-orange);">03</p>
+                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--coffaci-turquoise);">03</p>
                     <h3 class="mt-3 font-display font-semibold text-lg text-coffaci-violet">
                         Actions sociales et humanitaires
                     </h3>
@@ -187,7 +187,7 @@
                 </div>
 
                 <div class="bg-white rounded-2xl border border-gray-200 p-7 hover:shadow-xl transition motion-safe:hover:-translate-y-1">
-                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--ffaci-green);">04</p>
+                    <p class="font-mono-tag text-xs uppercase tracking-widest" style="color: var(--coffaci-violet);">04</p>
                     <h3 class="mt-3 font-display font-semibold text-lg text-coffaci-violet">
                         Diplomatie sportive
                     </h3>
@@ -246,14 +246,14 @@
     </section>
 
     {{-- Slogan officiel --}}
-    <section class="py-24 relative overflow-hidden" style="background-color: var(--ffaci-ink);">
+    <section class="py-24 relative overflow-hidden" style="background-color: var(--coffaci-ink);">
         <div class="ligne-arrivee absolute top-0 left-0 right-0"></div>
         <div class="max-w-3xl mx-auto px-6 text-center">
             <span class="font-mono-tag text-white/50 uppercase tracking-widest text-xs">Notre slogan</span>
             <h2 class="mt-5 text-3xl md:text-5xl font-display font-extrabold leading-tight">
-                <span style="color: var(--ffaci-orange);">Une Nation,</span>
+                <span style="color: var(--coffaci-turquoise);">Une Nation,</span>
                 <span class="text-white"> une Armée,</span>
-                <span style="color: var(--ffaci-green);"> un même élan.</span>
+                <span style="color: var(--coffaci-violet);"> un même élan.</span>
             </h2>
         </div>
     </section>

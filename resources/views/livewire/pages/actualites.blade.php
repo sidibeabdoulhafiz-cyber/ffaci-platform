@@ -16,7 +16,7 @@
                 <a href="{{ route('actualites.show', $actualite->slug) }}"
                    class="block bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition">
                     @if ($actualite->image)
-                        <img src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full h-44 object-cover">
+                        <img loading="lazy" decoding="async" src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full h-44 object-cover">
                     @endif
                     <div class="p-5">
                         <p class="font-mono-tag text-xs text-gray-400 uppercase mb-2">

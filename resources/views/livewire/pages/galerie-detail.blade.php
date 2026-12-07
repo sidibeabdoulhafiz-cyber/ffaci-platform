@@ -18,7 +18,7 @@
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach ($galerie->photos->sortBy('ordre') as $photo)
                 <div class="group relative rounded-lg overflow-hidden border border-gray-200">
-                    <img src="{{ Storage::url($photo->image) }}"
+                    <img loading="lazy" decoding="async" src="{{ Storage::url($photo->image) }}"
                          alt="{{ $photo->legende ?? $galerie->nom }}"
                          class="w-full h-56 object-cover group-hover:scale-105 transition duration-300">
 

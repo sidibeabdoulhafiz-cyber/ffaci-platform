@@ -6,11 +6,10 @@ use App\Models\Actualite;
 use App\Models\Edition;
 use App\Models\ParametreSite;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
+use App\Support\Seo;
 use Livewire\Component;
 
 #[Layout('components.layouts.site')]
-#[Title('Accueil')]
 class Accueil extends Component
 {
     public function getEditionProperty(): ?Edition
@@ -37,13 +36,21 @@ class Accueil extends Component
 
     public function getActualitesPharesProperty()
     {
-        return Actualite::latest('published_at')
+        return Actualite::publiees()
+            ->latest('published_at')
             ->take(3)
             ->get();
     }
 
     public function render()
     {
-        return view('livewire.pages.accueil');
+        $seo = Seo::page('accueil', $this->parametre->nom_plateforme.' — '.Seo::SOUS_TITRE);
+        $seo->titreComplet = true;
+
+        if ($this->edition) {
+            $seo->schemas[] = Seo::evenement($this->edition, $this->parametre);
+        }
+
+        return view('livewire.pages.accueil')->layoutData(['seo' => $seo]);
     }
 }

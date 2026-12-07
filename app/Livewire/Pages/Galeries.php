@@ -5,11 +5,10 @@ namespace App\Livewire\Pages;
 use App\Models\Edition;
 use App\Models\Galerie;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
+use App\Support\Seo;
 use Livewire\Component;
 
 #[Layout('components.layouts.site')]
-#[Title('Galerie')]
 class Galeries extends Component
 {
     public int $limite = 3;
@@ -39,6 +38,8 @@ class Galeries extends Component
         return view('livewire.pages.galeries', [
             'galeries' => $galeries,
             'total' => $total,
+        ])->layoutData([
+            'seo' => Seo::page('galerie', 'Galerie photos', ['Galerie' => Seo::route('galerie')]),
         ]);
     }
 }

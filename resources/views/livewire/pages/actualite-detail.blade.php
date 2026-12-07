@@ -12,7 +12,7 @@
     </h1>
 
     @if ($actualite->image)
-        <img src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full rounded-lg mb-8">
+        <img fetchpriority="high" src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full rounded-lg mb-8">
     @endif
 
   <div class="prose max-w-none text-gray-700 leading-relaxed">

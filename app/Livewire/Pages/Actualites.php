@@ -2,15 +2,13 @@
 
 namespace App\Livewire\Pages;
 
-use App\Enums\StatutActualite;
 use App\Models\Actualite;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
+use App\Support\Seo;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.site')]
-#[Title('Actualités')]
 class Actualites extends Component
 {
     use WithPagination;
@@ -18,11 +16,12 @@ class Actualites extends Component
     public function render()
     {
         $actualites = Actualite::query()
-            ->where('statut', StatutActualite::Publie)
-            ->whereNotNull('published_at')
+            ->publiees()
             ->latest('published_at')
             ->paginate(9);
 
-        return view('livewire.pages.actualites', compact('actualites'));
+        return view('livewire.pages.actualites', compact('actualites'))->layoutData([
+            'seo' => Seo::page('actualites', 'Actualités', ['Actualités' => Seo::route('actualites')]),
+        ]);
     }
 }

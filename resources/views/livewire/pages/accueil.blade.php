@@ -4,11 +4,11 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono-tag);
             font-size: 0.7rem;
             letter-spacing: 0.15em;
             text-transform: uppercase;
-            color: var(--ffaci-terre, #B54A1D);
+            color: var(--coffaci-violet-fonce);
         }
         .pk-marker::before {
             content: '';
@@ -22,7 +22,7 @@
             width: 1px;
             height: 2.5rem;
             margin: 0 auto;
-            background: repeating-linear-gradient(180deg, rgba(22, 35, 26, 0.03) 0 6px, transparent 6px 12px);
+            background: repeating-linear-gradient(180deg, rgba(30, 20, 51, 0.03) 0 6px, transparent 6px 12px);
         }
     </style>
 
@@ -34,7 +34,7 @@
 
         <section class="relative min-h-[560px] flex items-center overflow-hidden">
             @if ($this->edition->image_couverture)
-                <img src="{{ Storage::url($this->edition->image_couverture) }}" alt="{{ $this->edition->nom }}"
+                <img fetchpriority="high" src="{{ Storage::url($this->edition->image_couverture) }}" alt="{{ $this->edition->nom }}"
                     class="absolute inset-0 w-full h-full object-cover">
             @else
                 <div class="absolute inset-0 bg-gray-900"></div>
@@ -47,17 +47,17 @@
                 <div>
                     <span class="mt-6 inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-wider text-white border border-white/30 bg-black/25 backdrop-blur px-4 py-1.5 rounded-full">
                         <span class="relative flex w-1.5 h-1.5">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--ffaci-orange);"></span>
-                            <span class="relative inline-flex rounded-full w-1.5 h-1.5" style="background-color: var(--ffaci-orange);"></span>
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--coffaci-turquoise);"></span>
+                            <span class="relative inline-flex rounded-full w-1.5 h-1.5" style="background-color: var(--coffaci-turquoise);"></span>
                         </span>
                         Inscriptions ouvertes
                     </span>
                 </div>
 
                 <h1 class="font-display font-extrabold text-4xl md:text-6xl mt-6 leading-tight">
-                    <span style="color: var(--ffaci-orange);">{{ $this->edition->nom }}</span>
-                    <span class="text-white">édition des Fouillées des Forces Armées</span>
-                    <span style="color: var(--ffaci-green);"> de Côte d'Ivoire</span>
+                    <span style="color: var(--coffaci-turquoise);">{{ $this->edition->nom }}</span>
+                    <span class="text-white">édition des Foulées des Forces Armées</span>
+                    <span class="text-white"> de Côte d'Ivoire</span>
                 </h1>
 
                 <p class="text-white/80 mt-5 text-base md:text-lg">
@@ -69,18 +69,18 @@
 
                 <a href="{{ route('inscription') }}"
                     class="inline-flex items-center gap-2 text-white font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-xl"
-                    style="background-color: var(--ffaci-orange);"
-                    onmouseover="this.style.backgroundColor='var(--ffaci-green)'"
-                    onmouseout="this.style.backgroundColor='var(--ffaci-orange)'">
+                    style="background-color: var(--coffaci-turquoise);"
+                    onmouseover="this.style.backgroundColor='var(--coffaci-violet)'"
+                    onmouseout="this.style.backgroundColor='var(--coffaci-turquoise)'">
                     Je m'inscris maintenant
                 </a>
             </div>
         </section>
 
         <div class="flex h-1.5 w-full" aria-hidden="true">
-            <span class="flex-1" style="background-color: var(--ffaci-orange);"></span>
+            <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
             <span class="flex-1 bg-white"></span>
-            <span class="flex-1" style="background-color: var(--ffaci-green);"></span>
+            <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
         </div>
 
         {{-- PK 1 : chiffres --}}
@@ -91,19 +91,19 @@
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center mt-2">
                     <div>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-orange);">{{ $this->edition->parcours->count() }}</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">{{ $this->edition->parcours->count() }}</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Parcours</p>
                     </div>
                     <div>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-green);">1</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">1</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Journée sportive</p>
                     </div>
                     <div>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-orange);">100%</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">100%</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Ouvert à tous</p>
                     </div>
                     <div>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--ffaci-green);">2022</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">2022</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Depuis</p>
                     </div>
                 </div>
@@ -120,11 +120,11 @@
                     @if ($this->edition->affiche)
                         <div class="lg:col-span-2 rounded-lg overflow-hidden shadow-md border border-gray-200 relative">
                             <div class="absolute top-0 left-0 right-0 h-1.5 flex z-10">
-                                <span class="flex-1" style="background-color: var(--ffaci-orange);"></span>
+                                <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
                                 <span class="flex-1 bg-white"></span>
-                                <span class="flex-1" style="background-color: var(--ffaci-green);"></span>
+                                <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
                             </div>
-                            <img src="{{ Storage::url($this->edition->affiche) }}" alt="Affiche {{ $this->edition->nom }}" class="w-full h-auto">
+                            <img loading="lazy" decoding="async" src="{{ Storage::url($this->edition->affiche) }}" alt="Affiche {{ $this->edition->nom }}" class="w-full h-auto">
                         </div>
                     @endif
 
@@ -160,9 +160,9 @@
 
                         <a href="{{ route('inscription') }}"
                             class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3 rounded-md text-sm transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md"
-                            style="background-color: var(--ffaci-orange);"
-                            onmouseover="this.style.backgroundColor='var(--ffaci-green)'"
-                            onmouseout="this.style.backgroundColor='var(--ffaci-orange)'">
+                            style="background-color: var(--coffaci-turquoise);"
+                            onmouseover="this.style.backgroundColor='var(--coffaci-violet)'"
+                            onmouseout="this.style.backgroundColor='var(--coffaci-turquoise)'">
                             Je m'inscris
                         </a>
                     </div>
@@ -178,7 +178,7 @@
 
         <section class="relative min-h-[540px] flex items-center overflow-hidden">
             @if ($this->parametre->image_couverture)
-                <img src="{{ Storage::url($this->parametre->image_couverture) }}" alt="{{ $this->parametre->nom_plateforme }}" class="absolute inset-0 w-full h-full object-cover">
+                <img fetchpriority="high" src="{{ Storage::url($this->parametre->image_couverture) }}" alt="{{ $this->parametre->nom_plateforme }}" class="absolute inset-0 w-full h-full object-cover">
             @else
                 <div class="absolute inset-0 bg-coffaci-violet"></div>
             @endif
@@ -205,9 +205,9 @@
         </section>
 
         <div class="flex h-1.5 w-full" aria-hidden="true">
-            <span class="flex-1" style="background-color: var(--ffaci-orange);"></span>
+            <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
             <span class="flex-1 bg-white"></span>
-            <span class="flex-1" style="background-color: var(--ffaci-green);"></span>
+            <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
         </div>
 
         {{-- PK 1 : qui sommes-nous, mise en page éditoriale --}}
@@ -219,8 +219,8 @@
                 <div class="grid md:grid-cols-12 gap-10 mt-2 items-start">
                     <div class="md:col-span-4">
                         <p class="font-display font-extrabold text-3xl leading-tight text-coffaci-violet">
-                            Depuis <span style="color: var(--ffaci-orange);">2022</span>,
-                            au service du lien <span style="color: var(--ffaci-green);">Armée-Nation</span>.
+                            Depuis <span style="color: var(--coffaci-turquoise);">2022</span>,
+                            au service du lien <span style="color: var(--coffaci-violet);">Armée-Nation</span>.
                         </p>
                     </div>
                     <div class="md:col-span-8 space-y-4 text-gray-600 leading-7">
@@ -260,7 +260,7 @@
                                 "Promouvoir la diplomatie sportive comme vecteur de paix et de rayonnement",
                             ] as $mission)
                                 <li class="flex items-start gap-3">
-                                    <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center" style="background-color: var(--ffaci-green);">
+                                    <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center" style="background-color: var(--coffaci-violet);">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                         </svg>
@@ -309,13 +309,13 @@
                 <div class="flex flex-wrap items-center justify-center gap-6 mt-4">
                     @foreach ($this->partenaires as $partenaire)
                         @if ($partenaire->site_web)
-                            <a href="{{ $partenaire->site_web }}" target="_blank"
+                            <a href="{{ $partenaire->site_web }}" target="_blank" rel="noopener"
                                 class="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition motion-safe:hover:-translate-y-0.5 p-6 w-48 h-32 flex items-center justify-center">
-                                <img src="{{ Storage::url($partenaire->logo) }}" alt="{{ $partenaire->nom }}" class="max-h-full max-w-full object-contain">
+                                <img loading="lazy" decoding="async" src="{{ Storage::url($partenaire->logo) }}" alt="{{ $partenaire->nom }}" class="max-h-full max-w-full object-contain">
                             </a>
                         @else
                             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 w-48 h-32 flex items-center justify-center">
-                                <img src="{{ Storage::url($partenaire->logo) }}" alt="{{ $partenaire->nom }}" class="max-h-full max-w-full object-contain">
+                                <img loading="lazy" decoding="async" src="{{ Storage::url($partenaire->logo) }}" alt="{{ $partenaire->nom }}" class="max-h-full max-w-full object-contain">
                             </div>
                         @endif
                     @endforeach
@@ -344,9 +344,9 @@
             @else
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach ($this->actualitesPhares as $actualite)
-                        <a href="{{ route('actualites') }}" class="block bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition motion-safe:hover:-translate-y-0.5">
+                        <a href="{{ route('actualites.show', $actualite->slug) }}" class="block bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition motion-safe:hover:-translate-y-0.5">
                             @if ($actualite->image)
-                                <img src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full h-40 object-cover">
+                                <img loading="lazy" decoding="async" src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full h-40 object-cover">
                             @endif
                             <div class="p-5">
                                 <p class="font-mono-tag text-xs text-gray-400 uppercase mb-2">
@@ -364,21 +364,21 @@
     {{-- ============================================ --}}
     {{-- PK Arrivée — bannière de clôture, slogan       --}}
     {{-- ============================================ --}}
-    <section class="py-20 relative overflow-hidden" style="background-color: var(--ffaci-ink);">
+    <section class="py-20 relative overflow-hidden" style="background-color: var(--coffaci-ink);">
         <div class="ligne-arrivee absolute top-0 left-0 right-0"></div>
         <div class="max-w-3xl mx-auto px-4 text-center">
             <span class="pk-marker justify-center" style="color: rgba(255,255,255,0.5);">Arrivée</span>
             <h2 class="mt-5 text-2xl md:text-4xl font-display font-extrabold leading-tight">
-                <span style="color: var(--ffaci-orange);">Une Nation,</span>
+                <span style="color: var(--coffaci-turquoise);">Une Nation,</span>
                 <span class="text-white"> une Armée,</span>
-                <span style="color: var(--ffaci-green);"> un même élan.</span>
+                <span style="color: var(--coffaci-violet);"> un même élan.</span>
             </h2>
             @if ($this->edition)
                 <a href="{{ route('inscription') }}"
                     class="inline-flex items-center gap-2 text-white font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5"
-                    style="background-color: var(--ffaci-orange);"
-                    onmouseover="this.style.backgroundColor='var(--ffaci-green)'"
-                    onmouseout="this.style.backgroundColor='var(--ffaci-orange)'">
+                    style="background-color: var(--coffaci-turquoise);"
+                    onmouseover="this.style.backgroundColor='var(--coffaci-violet)'"
+                    onmouseout="this.style.backgroundColor='var(--coffaci-turquoise)'">
                     Je m'inscris maintenant
                 </a>
             @else

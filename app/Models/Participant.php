@@ -20,11 +20,13 @@ class Participant extends Model
     'sexe',
     'date_naissance',
     'email',
+    'consentement_at',
 ];
 
     protected $casts = [
         'sexe' => Sexe::class,
         'date_naissance' => 'date',
+        'consentement_at' => 'datetime',
     ];
 
     protected static function booted(): void

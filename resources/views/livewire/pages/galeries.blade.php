@@ -13,11 +13,11 @@
     @else
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($galeries as $galerie)
-                <a href="{{ route('galerie.show', $galerie->id) }}"
+                <a href="{{ route('galerie.show', $galerie) }}"
                    class="group block bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition">
                     <div class="relative h-48 overflow-hidden">
                         @if ($galerie->couverture)
-                            <img src="{{ Storage::url($galerie->couverture) }}" alt="{{ $galerie->nom }}"
+                            <img loading="lazy" decoding="async" src="{{ Storage::url($galerie->couverture) }}" alt="{{ $galerie->nom }}"
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         @else
                             <div class="w-full h-full bg-coffaci-violet/5 flex items-center justify-center">

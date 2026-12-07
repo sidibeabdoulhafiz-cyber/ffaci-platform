@@ -3,13 +3,12 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Edition;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\ParametreSite;
+use App\Support\Seo;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.site')]
-#[Title('Programme')]
 class Programme extends Component
 {
     public ?Edition $edition = null;
@@ -27,6 +26,12 @@ class Programme extends Component
 
     public function render()
     {
-        return view('livewire.pages.programme');
+        $seo = Seo::page('programme', 'Programme', ['Programme' => Seo::route('programme')]);
+
+        if ($this->edition) {
+            $seo->schemas[] = Seo::evenement($this->edition, ParametreSite::current());
+        }
+
+        return view('livewire.pages.programme')->layoutData(['seo' => $seo]);
     }
 }

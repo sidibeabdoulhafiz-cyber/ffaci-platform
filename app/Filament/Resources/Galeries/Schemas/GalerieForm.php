@@ -19,6 +19,11 @@ class GalerieForm
                     ->relationship('edition', 'nom')->searchable()->preload()->required(),
                 TextInput::make('nom')
                     ->required(),
+                TextInput::make('slug')
+                    ->label('Adresse de l\'album')
+                    ->prefix('/galerie/')
+                    ->helperText('Laissez vide : elle est créée automatiquement à partir du nom.')
+                    ->maxLength(191),
                 Textarea::make('description')
                     ->columnSpanFull(),
                 FileUpload::make('couverture')->disk('public')->image()->directory('galeries'),

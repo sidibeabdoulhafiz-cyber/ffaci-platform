@@ -25,7 +25,7 @@ class EditionInfolist
                     ->placeholder('-'),
                 TextEntry::make('horaires')
                     ->placeholder('-'),
-                TextEntry::make('parcours')
+                TextEntry::make('parcours.nom')
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('statut'),

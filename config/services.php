@@ -17,6 +17,13 @@ return [
         'url' => env('OCR_CNI_SERVICE_URL', 'http://127.0.0.1:8001'),
     ],
     
+    // Newsletter contact list (double opt-in is handled by the site itself;
+    // confirmed subscribers are pushed to this list). Leave empty to disable sync.
+    'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+        'list_id' => env('BREVO_LIST_ID'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

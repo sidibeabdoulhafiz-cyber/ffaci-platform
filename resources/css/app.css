@@ -1,19 +1,75 @@
 @import "tailwindcss";
 
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+:root {
+    --coffaci-violet: #4B2E83;
+    --coffaci-violet-fonce: #36205F;
+    --coffaci-turquoise: #14B8A6;
+    --coffaci-paper: #FAF8FC;
+    --coffaci-ink: #1E1433;
+}
+
 @theme {
-    --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
     --font-mono-tag: "JetBrains Mono", ui-monospace, monospace;
 
     --color-coffaci-violet: #4B2E83;
-    --color-coffaci-bleu: #38BDF8;
-    --color-coffaci-vert: #22C55E;
+    --color-coffaci-violet-fonce: #36205F;
     --color-coffaci-turquoise: #14B8A6;
+    --color-coffaci-ink: #1E1433;
 }
 
 body {
     font-family: var(--font-sans);
 }
+
+.font-display { font-family: var(--font-display); }
+.font-body { font-family: var(--font-sans); }
+.font-dossard { font-family: var(--font-mono-tag); }
+
+/* Signature : badge "dossard de coureur" — coins carrés, bordure épaisse, typo mono */
+.dossard {
+    font-family: var(--font-mono-tag);
+    border: 2px solid currentColor;
+    letter-spacing: 0.05em;
+}
+
+/* Soulignement animé au survol, façon ligne de piste */
+.nav-link { position: relative; }
+.nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 0;
+    height: 2px;
+    background: var(--coffaci-turquoise);
+    transition: width 0.25s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-link::after { transition: none; }
+}
+.nav-link:hover::after,
+.nav-link.is-active::after { width: 100%; }
+
+/* Ligne d'arrivée pointillée pour séparer le footer */
+.ligne-arrivee {
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.35) 0,
+        rgba(255,255,255,0.35) 10px,
+        transparent 10px,
+        transparent 20px
+    );
+    height: 2px;
+}
+
+[x-cloak] { display: none !important; }
