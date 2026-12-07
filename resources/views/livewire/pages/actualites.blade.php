@@ -1,9 +1,9 @@
 <div class="max-w-6xl mx-auto px-4 py-16">
     <div class="text-center mb-12">
-        <span class="font-mono-tag text-xs tracking-widest text-coffaci-turquoise uppercase">
+        <span class="font-mono-tag text-xs tracking-widest text-accent uppercase">
             COFFACI
         </span>
-        <h1 class="font-display font-bold text-3xl md:text-4xl text-coffaci-violet mt-2">
+        <h1 class="font-display font-bold text-3xl md:text-4xl text-primaire mt-2">
             Actualités
         </h1>
     </div>
@@ -22,7 +22,7 @@
                         <p class="font-mono-tag text-xs text-gray-400 uppercase mb-2">
                             {{ $actualite->published_at->translatedFormat('d F Y') }}
                         </p>
-                        <h2 class="font-display font-semibold text-lg text-coffaci-violet leading-snug mb-2">
+                        <h2 class="font-display font-semibold text-lg text-primaire leading-snug mb-2">
                             {{ $actualite->titre }}
                         </h2>
                         @if ($actualite->resume)

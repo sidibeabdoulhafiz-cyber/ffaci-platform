@@ -1,5 +1,5 @@
 <article class="max-w-3xl mx-auto px-4 py-12 md:py-16">
-    <a href="{{ route('actualites') }}" class="text-sm text-coffaci-turquoise hover:text-coffaci-violet transition">
+    <a href="{{ route('actualites') }}" class="text-sm text-accent hover:text-primaire transition">
         ← Retour aux actualités
     </a>
 
@@ -7,7 +7,7 @@
         <time datetime="{{ $actualite->published_at->toDateString() }}">{{ $actualite->published_at->translatedFormat('d F Y') }}</time>
     </p>
 
-    <h1 class="font-display font-bold text-3xl text-coffaci-violet mb-6 leading-tight">
+    <h1 class="font-display font-bold text-3xl text-primaire mb-6 leading-tight">
         {{ $actualite->titre }}
     </h1>
 

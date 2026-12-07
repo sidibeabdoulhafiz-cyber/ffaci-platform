@@ -65,6 +65,18 @@ class Edition extends Model
     }
 
     /**
+     * Public site colours: 'evenement' (Ivorian flag) while an edition is
+     * running — set as current and its race day not yet over — otherwise
+     * 'coffaci' (the organisation's own violet/turquoise).
+     */
+    public static function themeDuSite(): string
+    {
+        $edition = static::courante();
+
+        return $edition && ! $edition->estTerminee() ? 'evenement' : 'coffaci';
+    }
+
+    /**
      * Open only if it is the current edition, not closed by hand, before the
      * closing date and before the race itself.
      */

@@ -19,9 +19,12 @@
     $seoDescription = $seo->descriptionFinale($parametre);
     $seoImage = $seo->imageFinale($parametre);
     $seoCanonique = Seo::canonique();
+
+    // Event colours (Ivorian flag) while an edition is running, COFFACI colours otherwise.
+    $theme ??= \App\Models\Edition::themeDuSite();
 @endphp
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="{{ $theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,7 +51,7 @@
     @if ($parametre->google_site_verification)
         <meta name="google-site-verification" content="{{ $parametre->google_site_verification }}">
     @endif
-    <meta name="theme-color" content="#4B2E83">
+    <meta name="theme-color" content="{{ $theme === 'evenement' ? '#078C3C' : '#4B2E83' }}">
     <meta name="twitter:card" content="{{ $seoImage ? 'summary_large_image' : 'summary' }}">
 
     @if ($parametre->favicon)
@@ -59,19 +62,19 @@
 
     <script type="application/ld+json">{!! $seo->jsonLd($parametre) !!}</script>
 </head>
-<body class="min-h-screen flex flex-col font-body antialiased" style="background-color: var(--coffaci-paper); color: var(--coffaci-ink);" x-data="{ menuOuvert: false }">
+<body class="min-h-screen flex flex-col font-body antialiased" style="background-color: var(--papier); color: var(--encre);" x-data="{ menuOuvert: false }">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:rounded-md focus:shadow">Aller au contenu</a>
 
     <div class="h-1.5 w-full flex" aria-hidden="true">
-        <div class="flex-1" style="background-color: var(--coffaci-turquoise);"></div>
-        <div class="flex-1 bg-white"></div>
-        <div class="flex-1" style="background-color: var(--coffaci-violet);"></div>
+        <div class="flex-1" style="background-color: var(--drapeau-1);"></div>
+        <div class="flex-1" style="background-color: var(--drapeau-2);"></div>
+        <div class="flex-1" style="background-color: var(--drapeau-3);"></div>
     </div>
 
     <header class="bg-white/90 backdrop-blur border-b sticky top-0 z-50 transition-shadow" style="border-color: rgba(30,20,51,0.08);"
             x-data="{ defile: false }" @scroll.window.throttle.100ms="defile = window.scrollY > 8" :class="defile && 'shadow-sm'">
         <nav class="max-w-6xl mx-auto px-4 flex items-center justify-between h-16 md:h-20" aria-label="Navigation principale">
-            <a href="{{ route('accueil') }}" class="flex items-center gap-2 font-display font-bold text-lg" style="color: var(--coffaci-ink);">
+            <a href="{{ route('accueil') }}" class="flex items-center gap-2 font-display font-bold text-lg" style="color: var(--encre);">
                 @if ($parametre->logo)
                     <img src="{{ Storage::url($parametre->logo) }}" alt="{{ $parametre->nom_plateforme }}" class="h-9 w-auto">
                 @else
@@ -89,13 +92,13 @@
             <div class="flex items-center gap-3">
                 @if ($inscriptionsOuvertes)
                     <a href="{{ route('inscription') }}"
-                       class="hidden sm:inline-flex items-center gap-2 bg-coffaci-violet text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-coffaci-violet-fonce hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffaci-violet">
+                       class="hidden sm:inline-flex items-center gap-2 bg-primaire text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire">
                         S'inscrire
                     </a>
                 @endif
 
                 <button type="button" @click="menuOuvert = !menuOuvert"
-                        class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border focus-visible:outline-2 focus-visible:outline-coffaci-violet"
+                        class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border focus-visible:outline-2 focus-visible:outline-primaire"
                         style="border-color: rgba(30,20,51,0.15);"
                         :aria-expanded="menuOuvert.toString()" aria-controls="menu-mobile" aria-label="Ouvrir le menu">
                     <svg x-show="!menuOuvert" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -114,11 +117,11 @@
             <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col text-base font-medium">
                 @foreach ($navigation as $routeNom => $libelle)
                     <a href="{{ route($routeNom) }}" @click="menuOuvert = false"
-                       @class(['py-3 border-b', 'text-coffaci-violet font-semibold' => request()->routeIs($routeNom, $routeNom.'.*')])
+                       @class(['py-3 border-b', 'text-primaire font-semibold' => request()->routeIs($routeNom, $routeNom.'.*')])
                        style="border-color: rgba(30,20,51,0.06);">{{ $libelle }}</a>
                 @endforeach
                 <a href="{{ route('inscription') }}" @click="menuOuvert = false"
-                   class="mt-4 mb-2 text-center text-white font-semibold px-5 py-3 rounded-lg bg-coffaci-violet">
+                   class="mt-4 mb-2 text-center text-white font-semibold px-5 py-3 rounded-lg bg-primaire">
                     {{ $inscriptionsOuvertes ? "S'inscrire" : 'Inscriptions' }}
                 </a>
             </div>
@@ -129,7 +132,7 @@
         {{ $slot }}
     </main>
 
-    <footer class="text-white mt-auto" style="background-color: var(--coffaci-ink);">
+    <footer class="text-white mt-auto" style="background-color: var(--encre);">
         <div class="ligne-arrivee"></div>
 
         <div class="max-w-6xl mx-auto px-4 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
@@ -150,7 +153,7 @@
                         @foreach ($reseaux as $cle => [$libelle, $lien])
                             <li>
                                 <a href="{{ $lien }}" target="_blank" rel="noopener" aria-label="{{ $libelle }}" title="{{ $libelle }}"
-                                   class="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white/80 transition motion-safe:hover:-translate-y-0.5 hover:bg-coffaci-turquoise hover:text-coffaci-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffaci-turquoise">
+                                   class="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white/80 transition motion-safe:hover:-translate-y-0.5 hover:bg-accent hover:text-encre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                                     <x-icone-reseau :nom="$cle" class="w-[18px] h-[18px]" />
                                 </a>
                             </li>
@@ -192,7 +195,7 @@
                 <livewire:inscription-newsletter />
                 @if ($parametre->whatsapp_groupe_url)
                     <a href="{{ $parametre->whatsapp_groupe_url }}" target="_blank" rel="noopener"
-                       class="mt-5 inline-flex items-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-coffaci-ink transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
+                       class="mt-5 inline-flex items-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-encre transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
                         <x-icone-reseau nom="whatsapp" class="w-4 h-4" />
                         Rejoindre le groupe WhatsApp
                     </a>

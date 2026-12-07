@@ -2,7 +2,7 @@
     $clair = $variante === 'clair';
 @endphp
 <div>
-    <p class="font-dossard text-xs uppercase tracking-widest mb-4 {{ $clair ? 'text-coffaci-turquoise' : 'text-white/50' }}">Restez informé</p>
+    <p class="font-dossard text-xs uppercase tracking-widest mb-4 {{ $clair ? 'text-accent' : 'text-white/50' }}">Restez informé</p>
 
     @if ($envoye)
         <p class="text-sm leading-relaxed {{ $clair ? 'text-gray-700' : 'text-white/80' }}" role="status">
@@ -21,9 +21,9 @@
             <div class="flex flex-col sm:flex-row {{ $clair ? '' : 'lg:flex-col xl:flex-row' }} gap-2">
                 <input type="email" id="newsletter-email-{{ $variante }}" wire:model="email" autocomplete="email" required
                        placeholder="votre@email.com"
-                       class="min-w-0 flex-1 rounded-md px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-coffaci-turquoise {{ $clair ? 'border border-gray-300 bg-white text-gray-900' : 'bg-white/10 border border-white/20 text-white placeholder:text-white/40' }}">
+                       class="min-w-0 flex-1 rounded-md px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-accent {{ $clair ? 'border border-gray-300 bg-white text-gray-900' : 'bg-white/10 border border-white/20 text-white placeholder:text-white/40' }}">
                 <button type="submit" wire:loading.attr="disabled" wire:target="inscrire"
-                        class="rounded-md px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 {{ $clair ? 'bg-coffaci-violet text-white hover:bg-coffaci-violet-fonce' : 'bg-coffaci-turquoise text-coffaci-ink hover:bg-white' }}">
+                        class="rounded-md px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 {{ $clair ? 'bg-primaire text-white hover:bg-primaire-fonce' : 'bg-accent text-encre hover:bg-white' }}">
                     M'avertir
                 </button>
             </div>

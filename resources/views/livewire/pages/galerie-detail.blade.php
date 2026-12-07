@@ -1,10 +1,10 @@
 <div class="max-w-6xl mx-auto px-4 py-16">
-    <a href="{{ route('galerie') }}" class="text-sm text-coffaci-turquoise hover:text-coffaci-violet transition">
+    <a href="{{ route('galerie') }}" class="text-sm text-accent hover:text-primaire transition">
         ← Retour à la galerie
     </a>
 
     <div class="mt-6 mb-10">
-        <h1 class="font-display font-bold text-3xl text-coffaci-violet leading-tight">
+        <h1 class="font-display font-bold text-3xl text-primaire leading-tight">
             {{ $galerie->nom }}
         </h1>
         @if ($galerie->description)

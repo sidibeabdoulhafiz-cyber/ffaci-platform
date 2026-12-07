@@ -1,9 +1,9 @@
 <div class="max-w-6xl mx-auto px-4 py-16">
     <div class="text-center mb-12">
-        <span class="font-mono-tag text-xs tracking-widest text-coffaci-turquoise uppercase">
+        <span class="font-mono-tag text-xs tracking-widest text-accent uppercase">
             COFFACI
         </span>
-        <h1 class="font-display font-bold text-3xl md:text-4xl text-coffaci-violet mt-2">
+        <h1 class="font-display font-bold text-3xl md:text-4xl text-primaire mt-2">
             Galerie
         </h1>
     </div>
@@ -20,18 +20,18 @@
                             <img loading="lazy" decoding="async" src="{{ Storage::url($galerie->couverture) }}" alt="{{ $galerie->nom }}"
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         @else
-                            <div class="w-full h-full bg-coffaci-violet/5 flex items-center justify-center">
-                                <span class="text-coffaci-violet/30 font-display font-bold text-sm">COFFACI</span>
+                            <div class="w-full h-full bg-primaire/5 flex items-center justify-center">
+                                <span class="text-primaire/30 font-display font-bold text-sm">COFFACI</span>
                             </div>
                         @endif
                         @if ($galerie->edition)
-                            <span class="absolute top-3 left-3 font-mono-tag text-xs bg-white/90 text-coffaci-violet px-2 py-1 rounded">
+                            <span class="absolute top-3 left-3 font-mono-tag text-xs bg-white/90 text-primaire px-2 py-1 rounded">
                                 {{ $galerie->edition->annee }}
                             </span>
                         @endif
                     </div>
                     <div class="p-5">
-                        <h2 class="font-display font-semibold text-lg text-coffaci-violet leading-snug mb-1">
+                        <h2 class="font-display font-semibold text-lg text-primaire leading-snug mb-1">
                             {{ $galerie->nom }}
                         </h2>
                         @if ($galerie->description)
@@ -48,7 +48,7 @@
             <div class="text-center mt-10">
                 <button wire:click="voirPlus"
                         wire:loading.attr="disabled"
-                        class="inline-block border border-coffaci-violet text-coffaci-violet font-medium px-6 py-2.5 rounded-md text-sm hover:bg-coffaci-violet hover:text-white transition disabled:opacity-50">
+                        class="inline-block border border-primaire text-primaire font-medium px-6 py-2.5 rounded-md text-sm hover:bg-primaire hover:text-white transition disabled:opacity-50">
                     <span wire:loading.remove wire:target="voirPlus">Voir plus</span>
                     <span wire:loading wire:target="voirPlus">Chargement...</span>
                 </button>

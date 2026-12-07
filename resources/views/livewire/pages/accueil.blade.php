@@ -8,7 +8,7 @@
             font-size: 0.7rem;
             letter-spacing: 0.15em;
             text-transform: uppercase;
-            color: var(--coffaci-violet-fonce);
+            color: var(--primaire-fonce);
         }
         .pk-marker::before {
             content: '';
@@ -48,8 +48,8 @@
                 <div class="anim-entree" style="--delai: 100ms">
                     <span class="mt-6 inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-wider text-white border border-white/30 bg-black/25 backdrop-blur px-4 py-1.5 rounded-full">
                         <span class="relative flex w-1.5 h-1.5">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--coffaci-turquoise);"></span>
-                            <span class="relative inline-flex rounded-full w-1.5 h-1.5" style="background-color: var(--coffaci-turquoise);"></span>
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--accent);"></span>
+                            <span class="relative inline-flex rounded-full w-1.5 h-1.5" style="background-color: var(--accent);"></span>
                         </span>
                         Inscriptions ouvertes
                     </span>
@@ -63,7 +63,7 @@
                 @endif
 
                 <h1 class="font-display font-extrabold text-4xl md:text-6xl mt-6 leading-tight anim-entree" style="--delai: 200ms">
-                    <span style="color: var(--coffaci-turquoise);">{{ $this->edition->nom }}</span>
+                    <span style="color: var(--accent);">{{ $this->edition->nom }}</span>
                     <span class="text-white">édition des Foulées des Forces Armées</span>
                     <span class="text-white"> de Côte d'Ivoire</span>
                 </h1>
@@ -78,7 +78,7 @@
                 <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 anim-entree" style="--delai: 400ms">
                     @if ($this->inscriptionsOuvertes)
                         <a href="{{ route('inscription') }}"
-                            class="inline-flex items-center gap-2 bg-coffaci-turquoise text-coffaci-ink font-bold px-8 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
+                            class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-8 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
                             Je m'inscris maintenant
                         </a>
                         <a href="{{ route('programme') }}" class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-full border border-white/40 hover:bg-white/10 transition">
@@ -87,7 +87,7 @@
                     @else
                         @if ($this->parametre->whatsapp_groupe_url)
                             <a href="{{ $this->parametre->whatsapp_groupe_url }}" target="_blank" rel="noopener"
-                                class="inline-flex items-center gap-2 bg-[#25D366] text-coffaci-ink font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:shadow-xl">
+                                class="inline-flex items-center gap-2 bg-[#25D366] text-encre font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:shadow-xl">
                                 <x-icone-reseau nom="whatsapp" class="w-5 h-5" />
                                 Être informé sur WhatsApp
                             </a>
@@ -101,9 +101,9 @@
         </section>
 
         <div class="flex h-1.5 w-full" aria-hidden="true">
-            <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
-            <span class="flex-1 bg-white"></span>
-            <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
+            <span class="flex-1" style="background-color: var(--drapeau-1);"></span>
+            <span class="flex-1" style="background-color: var(--drapeau-2);"></span>
+            <span class="flex-1" style="background-color: var(--drapeau-3);"></span>
         </div>
 
         {{-- PK 1 : chiffres --}}
@@ -114,19 +114,19 @@
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center mt-2" data-reveal-groupe>
                     <div data-reveal>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">{{ $this->edition->parcours->count() }}</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--accent);">{{ $this->edition->parcours->count() }}</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Parcours</p>
                     </div>
                     <div data-reveal>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">1</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--primaire);">1</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Journée sportive</p>
                     </div>
                     <div data-reveal>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">100%</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--accent);">100%</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Ouvert à tous</p>
                     </div>
                     <div data-reveal>
-                        <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">2022</p>
+                        <p class="font-display font-extrabold text-3xl" style="color: var(--primaire);">2022</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Depuis</p>
                     </div>
                 </div>
@@ -143,9 +143,9 @@
                     @if ($this->edition->affiche)
                         <div class="lg:col-span-2 rounded-lg overflow-hidden shadow-md border border-gray-200 relative">
                             <div class="absolute top-0 left-0 right-0 h-1.5 flex z-10">
-                                <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
-                                <span class="flex-1 bg-white"></span>
-                                <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
+                                <span class="flex-1" style="background-color: var(--drapeau-1);"></span>
+                                <span class="flex-1" style="background-color: var(--drapeau-2);"></span>
+                                <span class="flex-1" style="background-color: var(--drapeau-3);"></span>
                             </div>
                             <img loading="lazy" decoding="async" src="{{ Storage::url($this->edition->affiche) }}" alt="Affiche {{ $this->edition->nom }}" class="w-full h-auto">
                         </div>
@@ -153,8 +153,8 @@
 
                     <div class="lg:col-span-3 space-y-4">
                         <div class="bg-white rounded-lg border border-gray-200 p-5">
-                            <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-1.5">Organisateur</p>
-                            <p class="font-display font-semibold text-coffaci-violet leading-snug">
+                            <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-1.5">Organisateur</p>
+                            <p class="font-display font-semibold text-primaire leading-snug">
                                 COFFACI — Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire,
                                 en partenariat avec la League Athlétisme Abidjan Nord.
                             </p>
@@ -162,21 +162,21 @@
 
                         @if ($this->edition->parrain)
                             <div class="bg-white rounded-lg border border-gray-200 p-5">
-                                <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-1.5">Sous le haut parrainage de</p>
-                                <p class="font-display font-semibold text-coffaci-violet">{{ $this->edition->parrain }}</p>
+                                <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-1.5">Sous le haut parrainage de</p>
+                                <p class="font-display font-semibold text-primaire">{{ $this->edition->parrain }}</p>
                             </div>
                         @endif
 
                         @if ($this->edition->theme)
                             <div class="bg-white rounded-lg border border-gray-200 p-5">
-                                <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-1.5">Thème de l'édition</p>
-                                <p class="font-display font-semibold text-coffaci-violet italic">« {{ $this->edition->theme }} »</p>
+                                <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-1.5">Thème de l'édition</p>
+                                <p class="font-display font-semibold text-primaire italic">« {{ $this->edition->theme }} »</p>
                             </div>
                         @endif
 
                         @if ($this->edition->mot_president)
                             <div class="bg-white rounded-lg border border-gray-200 p-5">
-                                <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-1.5">Le mot du président</p>
+                                <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-1.5">Le mot du président</p>
                                 <p class="text-sm text-gray-600 leading-relaxed">{{ $this->edition->mot_president }}</p>
                             </div>
                         @endif
@@ -184,7 +184,7 @@
                         <div class="flex flex-wrap items-center gap-3">
                             @if ($this->inscriptionsOuvertes)
                                 <a href="{{ route('inscription') }}"
-                                    class="inline-flex items-center gap-2 bg-coffaci-violet text-white font-semibold px-6 py-3 rounded-md text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-coffaci-violet-fonce hover:shadow-md">
+                                    class="inline-flex items-center gap-2 bg-primaire text-white font-semibold px-6 py-3 rounded-md text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce hover:shadow-md">
                                     Je m'inscris
                                 </a>
                             @endif
@@ -206,15 +206,15 @@
             @if ($this->parametre->image_couverture)
                 <img fetchpriority="high" src="{{ Storage::url($this->parametre->image_couverture) }}" alt="{{ $this->parametre->nom_plateforme }}" class="absolute inset-0 w-full h-full object-cover">
             @else
-                <div class="absolute inset-0 bg-coffaci-violet"></div>
+                <div class="absolute inset-0 bg-primaire"></div>
             @endif
-            <div class="absolute inset-0 bg-gradient-to-t from-coffaci-violet via-coffaci-violet/70 to-coffaci-violet/30"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-primaire via-primaire/70 to-primaire/30"></div>
 
             <div class="relative z-10 max-w-3xl mx-auto px-4 py-20 text-center w-full">
                 <span class="pk-marker justify-center" style="color: rgba(255,255,255,0.8);">Départ</span>
 
                 <h1 class="font-display font-bold text-3xl md:text-5xl text-white mt-6 leading-tight anim-entree">
-                    <span class="block font-mono-tag text-xs md:text-sm font-semibold uppercase tracking-widest text-coffaci-turquoise mb-4">Foulées des Forces Armées de Côte d'Ivoire</span>
+                    <span class="block font-mono-tag text-xs md:text-sm font-semibold uppercase tracking-widest text-accent mb-4">Foulées des Forces Armées de Côte d'Ivoire</span>
                     Faire du sport un terrain commun<br class="hidden md:block"> entre l'Armée et la Nation
                 </h1>
 
@@ -225,16 +225,16 @@
                 </p>
 
                 <a href="{{ route('a-propos') }}"
-                    class="inline-block bg-white text-coffaci-violet font-semibold px-8 py-3.5 rounded-full mt-8 hover:bg-coffaci-turquoise hover:text-white transition motion-safe:hover:-translate-y-0.5">
+                    class="inline-block bg-white text-primaire font-semibold px-8 py-3.5 rounded-full mt-8 hover:bg-accent hover:text-white transition motion-safe:hover:-translate-y-0.5">
                     Découvrir le COFFACI
                 </a>
             </div>
         </section>
 
         <div class="flex h-1.5 w-full" aria-hidden="true">
-            <span class="flex-1" style="background-color: var(--coffaci-turquoise);"></span>
-            <span class="flex-1 bg-white"></span>
-            <span class="flex-1" style="background-color: var(--coffaci-violet);"></span>
+            <span class="flex-1" style="background-color: var(--drapeau-1);"></span>
+            <span class="flex-1" style="background-color: var(--drapeau-2);"></span>
+            <span class="flex-1" style="background-color: var(--drapeau-3);"></span>
         </div>
 
         {{-- PK 1 : qui sommes-nous, mise en page éditoriale --}}
@@ -245,9 +245,9 @@
 
                 <div class="grid md:grid-cols-12 gap-10 mt-2 items-start" data-reveal>
                     <div class="md:col-span-4">
-                        <p class="font-display font-extrabold text-3xl leading-tight text-coffaci-violet">
-                            Depuis <span style="color: var(--coffaci-turquoise);">2022</span>,
-                            au service du lien <span style="color: var(--coffaci-violet);">Armée-Nation</span>.
+                        <p class="font-display font-extrabold text-3xl leading-tight text-primaire">
+                            Depuis <span style="color: var(--accent);">2022</span>,
+                            au service du lien <span style="color: var(--primaire);">Armée-Nation</span>.
                         </p>
                     </div>
                     <div class="md:col-span-8 space-y-4 text-gray-600 leading-7">
@@ -263,7 +263,7 @@
                             des administrations publiques, du secteur privé, des organisations de la
                             société civile et de la population ivoirienne.
                         </p>
-                        <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-coffaci-turquoise hover:text-coffaci-violet transition">
+                        <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-primaire transition">
                             Lire notre histoire complète →
                         </a>
                     </div>
@@ -279,7 +279,7 @@
 
                 <div class="grid md:grid-cols-2 gap-10 mt-2" data-reveal>
                     <div>
-                        <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-4">Notre mission</p>
+                        <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-4">Notre mission</p>
                         <ul class="space-y-3">
                             @foreach ([
                                 "Organiser chaque année les Foulées des Forces Armées de Côte d'Ivoire",
@@ -287,7 +287,7 @@
                                 "Promouvoir la diplomatie sportive comme vecteur de paix et de rayonnement",
                             ] as $mission)
                                 <li class="flex items-start gap-3">
-                                    <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center" style="background-color: var(--coffaci-violet);">
+                                    <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center" style="background-color: var(--primaire);">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                         </svg>
@@ -296,22 +296,22 @@
                                 </li>
                             @endforeach
                         </ul>
-                        <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-coffaci-turquoise hover:text-coffaci-violet transition mt-4">
+                        <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-primaire transition mt-4">
                             Voir toute la mission →
                         </a>
                     </div>
 
                     <div>
-                        <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-4">Nos valeurs</p>
+                        <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-4">Nos valeurs</p>
                         <div class="flex flex-wrap gap-2.5">
                             @foreach (['Patriotisme', 'Discipline', 'Civisme', 'Solidarité'] as $valeur)
-                                <span class="dossard font-dossard text-sm uppercase tracking-wide px-4 py-2 rounded-lg text-coffaci-violet">
+                                <span class="dossard font-dossard text-sm uppercase tracking-wide px-4 py-2 rounded-lg text-primaire">
                                     {{ $valeur }}
                                 </span>
                             @endforeach
                         </div>
 
-                        <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-2 mt-8">Notre vision</p>
+                        <p class="font-mono-tag text-xs uppercase tracking-widest text-accent mb-2 mt-8">Notre vision</p>
                         <p class="text-gray-600 italic leading-7 text-sm">
                             « Être la référence nationale et africaine de la promotion de la cohésion
                             Armée-Nation par le sport, en faisant du COFFACI un acteur majeur du
@@ -360,8 +360,8 @@
             <div class="pk-connector"></div>
 
             <div class="flex items-end justify-between mb-8 mt-2">
-                <h2 class="font-display font-bold text-2xl text-coffaci-violet">Actualités à la une</h2>
-                <a href="{{ route('actualites') }}" class="text-sm font-medium text-coffaci-turquoise hover:text-coffaci-violet transition">
+                <h2 class="font-display font-bold text-2xl text-primaire">Actualités à la une</h2>
+                <a href="{{ route('actualites') }}" class="text-sm font-medium text-accent hover:text-primaire transition">
                     Toutes les actualités →
                 </a>
             </div>
@@ -379,7 +379,7 @@
                                 <p class="font-mono-tag text-xs text-gray-400 uppercase mb-2">
                                     {{ $actualite->published_at?->translatedFormat('d F Y') }}
                                 </p>
-                                <h3 class="font-display font-semibold text-coffaci-violet leading-snug">{{ $actualite->titre }}</h3>
+                                <h3 class="font-display font-semibold text-primaire leading-snug">{{ $actualite->titre }}</h3>
                             </div>
                         </a>
                     @endforeach
@@ -399,18 +399,18 @@
     {{-- ============================================ --}}
     {{-- PK Arrivée — bannière de clôture, slogan       --}}
     {{-- ============================================ --}}
-    <section class="py-20 relative overflow-hidden" style="background-color: var(--coffaci-ink);">
+    <section class="py-20 relative overflow-hidden" style="background-color: var(--encre);">
         <div class="ligne-arrivee absolute top-0 left-0 right-0"></div>
         <div class="max-w-3xl mx-auto px-4 text-center">
             <span class="pk-marker justify-center" style="color: rgba(255,255,255,0.5);">Arrivée</span>
             <h2 class="mt-5 text-2xl md:text-4xl font-display font-extrabold leading-tight">
-                <span style="color: var(--coffaci-turquoise);">Une Nation,</span>
+                <span style="color: var(--accent);">Une Nation,</span>
                 <span class="text-white"> une Armée,</span>
-                <span style="color: var(--coffaci-violet);"> un même élan.</span>
+                <span style="color: var(--primaire);"> un même élan.</span>
             </h2>
             @if ($this->inscriptionsOuvertes)
                 <a href="{{ route('inscription') }}"
-                    class="inline-flex items-center gap-2 bg-coffaci-turquoise text-coffaci-ink font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
+                    class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
                     Je m'inscris maintenant
                 </a>
             @else

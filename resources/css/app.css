@@ -8,23 +8,47 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Two colour identities, never mixed:
+ * - COFFACI (the organisation): violet + turquoise — default, when no event is running.
+ * - The event (Foulées des Forces Armées de Côte d'Ivoire): Ivorian flag
+ *   orange / white / green — while an edition is running (data-theme="evenement").
+ * Views only use the roles below (primaire, accent, encre, papier, drapeau-*).
+ */
 :root {
-    --coffaci-violet: #4B2E83;
-    --coffaci-violet-fonce: #36205F;
-    --coffaci-turquoise: #14B8A6;
-    --coffaci-paper: #FAF8FC;
-    --coffaci-ink: #1E1433;
+    --primaire: #4B2E83;          /* COFFACI violet */
+    --primaire-fonce: #36205F;
+    --accent: #14B8A6;            /* COFFACI turquoise */
+    --papier: #FAF8FC;
+    --encre: #1E1433;
+    --drapeau-1: var(--accent);   /* three-band strip: left / middle / right */
+    --drapeau-2: #FFFFFF;
+    --drapeau-3: var(--primaire);
+}
+
+[data-theme="evenement"] {
+    --primaire: #078C3C;          /* flag green */
+    --primaire-fonce: #05692D;
+    --accent: #F77F00;            /* flag orange */
+    --papier: #FAF7F2;
+    --encre: #16231A;
+    --drapeau-1: #F77F00;         /* orange / white / green, as on the flag */
+    --drapeau-2: #FFFFFF;
+    --drapeau-3: #078C3C;
+}
+
+@theme inline {
+    --color-primaire: var(--primaire);
+    --color-primaire-fonce: var(--primaire-fonce);
+    --color-accent: var(--accent);
+    --color-encre: var(--encre);
+    --color-papier: var(--papier);
 }
 
 @theme {
     --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
     --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
     --font-mono-tag: "JetBrains Mono", ui-monospace, monospace;
-
-    --color-coffaci-violet: #4B2E83;
-    --color-coffaci-violet-fonce: #36205F;
-    --color-coffaci-turquoise: #14B8A6;
-    --color-coffaci-ink: #1E1433;
 }
 
 body {
@@ -51,7 +75,7 @@ body {
     bottom: -4px;
     width: 0;
     height: 2px;
-    background: var(--coffaci-turquoise);
+    background: var(--accent);
     transition: width 0.25s ease;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -75,12 +99,12 @@ body {
 [x-cloak] { display: none !important; }
 
 /* Long-form text (legal pages, articles) */
-.legal h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--coffaci-violet); margin: 2rem 0 0.75rem; }
-.legal h3 { font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--coffaci-ink); }
+.legal h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--primaire); margin: 2rem 0 0.75rem; }
+.legal h3 { font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--encre); }
 .legal p { margin: 0.75rem 0; }
 .legal ul { list-style: disc; padding-left: 1.25rem; margin: 0.75rem 0; }
 .legal li { margin: 0.35rem 0; }
-.legal a { color: var(--coffaci-violet); text-decoration: underline; text-underline-offset: 3px; }
+.legal a { color: var(--primaire); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Scroll reveal — enabled by JS only, and only without reduced motion */
 .js-reveal [data-reveal] {
