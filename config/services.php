@@ -24,6 +24,19 @@ return [
         'list_id' => env('BREVO_LIST_ID'),
     ],
 
+    // WhatsApp Business (Cloud API). Messages to people use pre-approved
+    // templates; leave the token empty to disable.
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'langue' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'fr'),
+        'modeles' => [
+            'recu' => env('WHATSAPP_TEMPLATE_RECU'),
+            'annonce' => env('WHATSAPP_TEMPLATE_ANNONCE'),
+        ],
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

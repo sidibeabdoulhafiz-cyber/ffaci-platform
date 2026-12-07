@@ -14,7 +14,12 @@ class Accueil extends Component
 {
     public function getEditionProperty(): ?Edition
     {
-        return Edition::where('est_courante', true)->first();
+        return Edition::courante();
+    }
+
+    public function getInscriptionsOuvertesProperty(): bool
+    {
+        return (bool) $this->edition?->inscriptionsSontOuvertes();
     }
 
     public function getPartenairesProperty()
@@ -44,7 +49,7 @@ class Accueil extends Component
 
     public function render()
     {
-        $seo = Seo::page('accueil', $this->parametre->nom_plateforme.' — '.Seo::SOUS_TITRE);
+        $seo = Seo::page('accueil', Seo::SOUS_TITRE.' | '.$this->parametre->nom_plateforme);
         $seo->titreComplet = true;
 
         if ($this->edition) {

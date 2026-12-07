@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\RecuController;
 use App\Http\Controllers\SeoController;
 use App\Livewire\FormulaireInscription;
 use App\Livewire\Pages\Accueil;
@@ -37,3 +39,15 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 Route::get('/newsletter/confirmer/{token}', [NewsletterController::class, 'confirmer'])->name('newsletter.confirmer');
 Route::get('/newsletter/desinscription/{token}', [NewsletterController::class, 'desinscrire'])->name('newsletter.desinscrire');
+
+// Signed link sent in announcement e-mails.
+Route::get('/communication/desinscription', [NewsletterController::class, 'desinscrireAnnonces'])
+    ->middleware('signed')->name('communication.desinscrire');
+
+// Registration receipt (signed link sent by e-mail / WhatsApp).
+Route::get('/inscription/recu/{participant:numero_inscription}', RecuController::class)
+    ->middleware('signed')->name('inscription.recu');
+
+Route::get('/{page}', LegalController::class)
+    ->whereIn('page', ['mentions-legales', 'confidentialite', 'cookies'])
+    ->name('legal');

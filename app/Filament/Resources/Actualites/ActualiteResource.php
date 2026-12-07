@@ -18,6 +18,16 @@ class ActualiteResource extends Resource
 {
     protected static ?string $model = Actualite::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Contenu du site';
+
+    protected static ?string $navigationLabel = "Actualités";
+
+    protected static ?string $modelLabel = 'actualité';
+
+    protected static ?string $pluralModelLabel = 'actualités';
+
+    protected static ?int $navigationSort = 1;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'titre';

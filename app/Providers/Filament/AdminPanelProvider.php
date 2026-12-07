@@ -34,9 +34,18 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->databaseNotifications()
             // ->registration()
+            ->brandName('COFFACI — Administration')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#4B2E83'),
+                'info' => Color::hex('#14B8A6'),
             ])
+            ->navigationGroups([
+                'Événement',
+                'Contenu du site',
+                'Communication',
+                'Configuration',
+            ])
+            ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

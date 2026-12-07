@@ -26,7 +26,15 @@ class Edition extends Model
     'affiche',
     'parrain',
     'mot_president',
+    'inscriptions_ouvertes',
+    'cloture_inscriptions_at',
+    'message_inscriptions_fermees',
 ];
+
+    protected $attributes = [
+        'inscriptions_ouvertes' => true,
+        'est_courante' => false,
+    ];
 
     protected $casts = [
         'date_debut' => 'date',
@@ -34,7 +42,39 @@ class Edition extends Model
         'activites' => 'array',
         'statut' => StatutEdition::class,
         'est_courante' => 'boolean',
+        'inscriptions_ouvertes' => 'boolean',
+        'cloture_inscriptions_at' => 'datetime',
     ];
+
+    public static function courante(): ?self
+    {
+        return once(fn () => static::where('est_courante', true)->first());
+    }
+
+    /**
+     * Edition to show on the programme page: the current one, otherwise the latest.
+     */
+    public static function aAfficher(): ?self
+    {
+        return static::courante() ?? static::orderByDesc('annee')->first();
+    }
+
+    public function estTerminee(): bool
+    {
+        return ($this->date_fin ?? $this->date_debut)?->endOfDay()->isPast() ?? false;
+    }
+
+    /**
+     * Open only if it is the current edition, not closed by hand, before the
+     * closing date and before the race itself.
+     */
+    public function inscriptionsSontOuvertes(): bool
+    {
+        return $this->est_courante
+            && $this->inscriptions_ouvertes
+            && ! ($this->cloture_inscriptions_at && $this->cloture_inscriptions_at->isPast())
+            && ! $this->estTerminee();
+    }
 
     public function parcours(): HasMany
     {

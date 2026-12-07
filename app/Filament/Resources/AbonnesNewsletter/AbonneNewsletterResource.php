@@ -16,6 +16,12 @@ class AbonneNewsletterResource extends Resource
 {
     protected static ?string $model = AbonneNewsletter::class;
 
+    protected static ?string $slug = 'abonnes';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Communication';
+
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
     protected static ?string $navigationLabel = 'Abonnés à la lettre';

@@ -32,12 +32,69 @@
                 pour toute information relative à votre participation.
             </p>
 
+            <x-groupe-whatsapp class="mb-8 text-left" />
+
+            <p class="text-sm font-medium text-gray-700 mb-3">Invitez vos proches à courir avec vous</p>
+            <x-partage :url="route('inscription')"
+                       titre="Je participe aux Foulées des Forces Armées de Côte d'Ivoire ! Inscris-toi aussi :"
+                       class="justify-center mb-8" />
+
             <a href="{{ route('accueil') }}"
                 class="inline-block bg-coffaci-violet text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-coffaci-violet-fonce transition">
                 Retour à l'accueil
             </a>
         </div>
+    @elseif (! $this->ouvertes)
+        {{-- ============================ --}}
+        {{-- INSCRIPTIONS FERMÉES          --}}
+        {{-- ============================ --}}
+        <div class="text-center" data-reveal>
+            <span class="inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-wider text-coffaci-violet border border-coffaci-violet/30 px-4 py-1.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-coffaci-violet"></span>
+                Inscriptions fermées
+            </span>
+            <h1 class="font-display font-bold text-2xl md:text-3xl text-coffaci-violet mt-5 leading-tight">
+                Inscription aux Foulées des Forces Armées de Côte d'Ivoire
+            </h1>
+            <div class="mt-4 text-gray-600 leading-relaxed">
+                @if ($this->edition?->message_inscriptions_fermees)
+                    {!! nl2br(e($this->edition->message_inscriptions_fermees)) !!}
+                @elseif ($this->edition && ! $this->edition->estTerminee())
+                    Les inscriptions pour la {{ $this->edition->nom }} édition sont closes. Merci pour votre engouement !
+                @else
+                    Les inscriptions à la prochaine édition ne sont pas encore ouvertes.
+                    Soyez parmi les premiers informés de leur ouverture.
+                @endif
+            </div>
+        </div>
+
+        <x-groupe-whatsapp class="mt-8" />
+
+        <div class="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+            <livewire:inscription-newsletter variante="clair" />
+        </div>
+
+        <div class="mt-8 flex flex-wrap justify-center gap-3 text-sm">
+            <a href="{{ route('programme') }}" class="font-semibold text-coffaci-violet underline-offset-4 hover:underline">Voir le programme</a>
+            <span class="text-gray-300" aria-hidden="true">·</span>
+            <a href="{{ route('actualites') }}" class="font-semibold text-coffaci-violet underline-offset-4 hover:underline">Lire les actualités</a>
+        </div>
     @else
+        <div class="text-center mb-8">
+            <span class="font-mono-tag text-xs tracking-widest text-coffaci-turquoise uppercase">
+                {{ $this->edition->nom }} édition · {{ $this->edition->annee }}
+            </span>
+            <h1 class="font-display font-bold text-2xl md:text-3xl text-coffaci-violet mt-2 leading-tight">
+                Inscription aux Foulées des Forces Armées de Côte d'Ivoire
+            </h1>
+            <p class="text-sm text-gray-500 mt-3">Moins d'une minute suffit.</p>
+            @if ($this->edition->cloture_inscriptions_at)
+                <p class="text-sm text-gray-600 mt-1">
+                    Clôture des inscriptions le {{ $this->edition->cloture_inscriptions_at->translatedFormat('d F Y à H\hi') }}.
+                </p>
+            @endif
+        </div>
+
         {{-- ============================ --}}
         {{-- CHOIX DU MODE D'INSCRIPTION   --}}
         {{-- ============================ --}}
@@ -117,16 +174,6 @@
         {{-- ============================ --}}
         {{-- FORMULAIRE                    --}}
         {{-- ============================ --}}
-        <div class="text-center mb-8">
-            <span class="font-mono-tag text-xs tracking-widest text-green-700 uppercase">
-                {{ $this->edition?->nom }} édition des FFACI
-            </span>
-            <h1 class="font-display font-bold text-2xl md:text-3xl text-gray-800 mt-2">
-                Je m'inscris
-            </h1>
-
-            <p class="text-sm text-gray-400 mt-3">Moins d'une minute suffit</p>
-        </div>
 
         @error('general')
             <div class="border border-red-200 bg-red-50 text-red-600 text-sm rounded-md p-4 mb-6">
@@ -274,7 +321,16 @@
                 @error('consentement')
                     <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                 @enderror
+                <p class="text-xs text-gray-500 mt-2 ml-8">
+                    En savoir plus : <a href="{{ route('legal', 'confidentialite') }}" class="underline" target="_blank">politique de confidentialité</a>.
+                </p>
             </div>
+
+            <label for="accepte_communications" class="flex items-start gap-3 text-sm text-gray-600 leading-relaxed cursor-pointer">
+                <input type="checkbox" id="accepte_communications" wire:model="accepte_communications"
+                    class="mt-0.5 w-5 h-5 shrink-0 rounded border-gray-300 text-coffaci-violet focus:ring-coffaci-turquoise">
+                <span>Je souhaite être prévenu(e) de l'ouverture des inscriptions des prochaines éditions (e-mail ou WhatsApp).</span>
+            </label>
 
             <button type="submit" wire:loading.attr="disabled" wire:target="inscrire"
                 class="w-full bg-coffaci-violet text-white font-semibold px-6 py-4 rounded-md text-base hover:bg-coffaci-violet-fonce transition disabled:opacity-50 mt-2">

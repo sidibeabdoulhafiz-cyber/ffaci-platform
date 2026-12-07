@@ -11,17 +11,14 @@ use Livewire\Component;
 #[Layout('components.layouts.site')]
 class Programme extends Component
 {
-    public ?Edition $edition = null;
-
-    public function mount(): void
+    public function getEditionProperty(): ?Edition
     {
-        $this->edition = Edition::where('est_courante', true)
-            ->with('parcours')
-            ->first();
+        return Edition::aAfficher()?->load('parcours');
+    }
 
-        if (! $this->edition) {
-            $this->redirectRoute('accueil');
-        }
+    public function getInscriptionsOuvertesProperty(): bool
+    {
+        return (bool) $this->edition?->inscriptionsSontOuvertes();
     }
 
     public function render()
@@ -29,6 +26,9 @@ class Programme extends Component
         $seo = Seo::page('programme', 'Programme', ['Programme' => Seo::route('programme')]);
 
         if ($this->edition) {
+            $seo->titre = $seo->titreComplet ? $seo->titre : 'Programme '.$this->edition->annee;
+            $seo->description ??= trim('Date, lieu et parcours de la '.$this->edition->nom.' édition des '.Seo::SOUS_TITRE
+                .($this->edition->lieu ? ', à '.$this->edition->lieu : '').'.');
             $seo->schemas[] = Seo::evenement($this->edition, ParametreSite::current());
         }
 

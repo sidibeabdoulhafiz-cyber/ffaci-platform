@@ -21,12 +21,14 @@ class Participant extends Model
     'date_naissance',
     'email',
     'consentement_at',
+    'accepte_communications',
 ];
 
     protected $casts = [
         'sexe' => Sexe::class,
         'date_naissance' => 'date',
         'consentement_at' => 'datetime',
+        'accepte_communications' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -38,6 +40,14 @@ class Participant extends Model
             }
         });
     }
+    /**
+     * Permanent signed link to the printable receipt.
+     */
+    public function urlRecu(): string
+    {
+        return \Illuminate\Support\Facades\URL::signedRoute('inscription.recu', ['participant' => $this->numero_inscription]);
+    }
+
     public function pays(): BelongsTo
     {
         return $this->belongsTo(Pays::class);

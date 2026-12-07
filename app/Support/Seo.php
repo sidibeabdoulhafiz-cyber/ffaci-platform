@@ -51,7 +51,7 @@ class Seo
 
     public function titreDocument(ParametreSite $site): string
     {
-        return $this->titreComplet ? $this->titre : $this->titre.' | '.$site->nom_plateforme;
+        return $this->titreComplet ? $this->titre : $this->titre.' — '.self::SOUS_TITRE.' | '.$site->nom_plateforme;
     }
 
     public function descriptionFinale(ParametreSite $site): ?string
@@ -108,7 +108,7 @@ class Seo
             '@type' => 'SportsOrganization',
             '@id' => self::absolu('/').'#organisation',
             'name' => $site->nom_plateforme,
-            'alternateName' => "Comité d'Organisation des ".self::SOUS_TITRE,
+            'alternateName' => ["Comité d'Organisation des ".self::SOUS_TITRE, self::SOUS_TITRE, 'FFACI'],
             'url' => self::absolu('/'),
             'logo' => $site->logo ? self::fichier($site->logo) : null,
             'email' => $site->email_contact,
@@ -123,7 +123,8 @@ class Seo
 
         return array_filter([
             '@type' => 'SportsEvent',
-            'name' => trim($edition->nom.' '.self::SOUS_TITRE),
+            'name' => self::SOUS_TITRE.' '.$edition->annee,
+            'alternateName' => ['FFACI '.$edition->annee, trim($edition->nom.' édition des '.self::SOUS_TITRE)],
             'description' => $edition->theme,
             'startDate' => $edition->date_debut?->toDateString(),
             'endDate' => ($edition->date_fin ?? $edition->date_debut)?->toDateString(),

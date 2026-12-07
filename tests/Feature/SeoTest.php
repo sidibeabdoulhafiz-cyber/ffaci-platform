@@ -38,7 +38,7 @@ class SeoTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString("<title>COFFACI — Foulées des Forces Armées de Côte d&#039;Ivoire</title>", $html);
+        $this->assertStringContainsString("<title>Foulées des Forces Armées de Côte d&#039;Ivoire | COFFACI</title>", $html);
         $this->assertStringContainsString('<link rel="canonical" href="https://www.coffaci.com/">', $html);
         $this->assertStringContainsString('property="og:title"', $html);
         $this->assertStringContainsString('"@type":"SportsOrganization"', $html);

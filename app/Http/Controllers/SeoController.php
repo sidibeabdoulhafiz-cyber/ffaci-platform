@@ -12,8 +12,7 @@ class SeoController extends Controller
 {
     public function sitemap(): Response
     {
-        $edition = Edition::where('est_courante', true)->first();
-        $inscriptionsOuvertes = $edition && ! ($edition->date_fin && $edition->date_fin->isPast());
+        $edition = Edition::aAfficher();
 
         $urls = collect([
             ['loc' => Seo::absolu('/'), 'changefreq' => 'weekly', 'priority' => '1.0'],
@@ -23,9 +22,11 @@ class SeoController extends Controller
             ['loc' => Seo::route('contact'), 'changefreq' => 'yearly', 'priority' => '0.4'],
         ]);
 
-        if ($inscriptionsOuvertes) {
-            $urls->push(['loc' => Seo::route('programme'), 'lastmod' => $edition->updated_at, 'changefreq' => 'weekly', 'priority' => '0.9']);
-            $urls->push(['loc' => Seo::route('inscription'), 'changefreq' => 'weekly', 'priority' => '0.9']);
+        // Always listed: these pages exist every year, open or closed.
+        $urls->push(['loc' => Seo::route('programme'), 'lastmod' => $edition?->updated_at, 'changefreq' => 'weekly', 'priority' => '0.9']);
+        $urls->push(['loc' => Seo::route('inscription'), 'changefreq' => 'weekly', 'priority' => '0.9']);
+        foreach (['mentions-legales', 'confidentialite', 'cookies'] as $page) {
+            $urls->push(['loc' => Seo::route('legal', $page), 'changefreq' => 'yearly', 'priority' => '0.2']);
         }
 
         Actualite::publiees()->latest('published_at')->get(['slug', 'published_at', 'updated_at'])

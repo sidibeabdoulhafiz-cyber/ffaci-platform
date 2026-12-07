@@ -18,6 +18,16 @@ class ParcoursResource extends Resource
 {
     protected static ?string $model = Parcours::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Événement';
+
+    protected static ?string $navigationLabel = "Parcours";
+
+    protected static ?string $modelLabel = 'parcours';
+
+    protected static ?string $pluralModelLabel = 'parcours';
+
+    protected static ?int $navigationSort = 2;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nom';

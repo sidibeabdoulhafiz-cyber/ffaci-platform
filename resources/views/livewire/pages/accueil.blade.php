@@ -44,7 +44,8 @@
             <div class="relative z-10 max-w-3xl mx-auto px-4 py-20 text-center w-full">
                 <span class="pk-marker justify-center" style="color: rgba(255,255,255,0.8);">Départ</span>
 
-                <div>
+                @if ($this->inscriptionsOuvertes)
+                <div class="anim-entree" style="--delai: 100ms">
                     <span class="mt-6 inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-wider text-white border border-white/30 bg-black/25 backdrop-blur px-4 py-1.5 rounded-full">
                         <span class="relative flex w-1.5 h-1.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--coffaci-turquoise);"></span>
@@ -53,27 +54,49 @@
                         Inscriptions ouvertes
                     </span>
                 </div>
+                @else
+                <div class="anim-entree" style="--delai: 100ms">
+                    <span class="mt-6 inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-wider text-white border border-white/30 bg-black/25 backdrop-blur px-4 py-1.5 rounded-full">
+                        {{ $this->edition->estTerminee() ? 'Merci à tous les participants' : 'Inscriptions closes' }}
+                    </span>
+                </div>
+                @endif
 
-                <h1 class="font-display font-extrabold text-4xl md:text-6xl mt-6 leading-tight">
+                <h1 class="font-display font-extrabold text-4xl md:text-6xl mt-6 leading-tight anim-entree" style="--delai: 200ms">
                     <span style="color: var(--coffaci-turquoise);">{{ $this->edition->nom }}</span>
                     <span class="text-white">édition des Foulées des Forces Armées</span>
                     <span class="text-white"> de Côte d'Ivoire</span>
                 </h1>
 
-                <p class="text-white/80 mt-5 text-base md:text-lg">
+                <p class="text-white/80 mt-5 text-base md:text-lg anim-entree" style="--delai: 300ms">
                     {{ \Carbon\Carbon::parse($this->edition->date_debut)->translatedFormat('d F Y') }}
                     @if ($this->edition->lieu)
                         — {{ $this->edition->lieu }}
                     @endif
                 </p>
 
-                <a href="{{ route('inscription') }}"
-                    class="inline-flex items-center gap-2 text-white font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-xl"
-                    style="background-color: var(--coffaci-turquoise);"
-                    onmouseover="this.style.backgroundColor='var(--coffaci-violet)'"
-                    onmouseout="this.style.backgroundColor='var(--coffaci-turquoise)'">
-                    Je m'inscris maintenant
-                </a>
+                <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 anim-entree" style="--delai: 400ms">
+                    @if ($this->inscriptionsOuvertes)
+                        <a href="{{ route('inscription') }}"
+                            class="inline-flex items-center gap-2 bg-coffaci-turquoise text-coffaci-ink font-bold px-8 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
+                            Je m'inscris maintenant
+                        </a>
+                        <a href="{{ route('programme') }}" class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-full border border-white/40 hover:bg-white/10 transition">
+                            Voir le programme
+                        </a>
+                    @else
+                        @if ($this->parametre->whatsapp_groupe_url)
+                            <a href="{{ $this->parametre->whatsapp_groupe_url }}" target="_blank" rel="noopener"
+                                class="inline-flex items-center gap-2 bg-[#25D366] text-coffaci-ink font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:shadow-xl">
+                                <x-icone-reseau nom="whatsapp" class="w-5 h-5" />
+                                Être informé sur WhatsApp
+                            </a>
+                        @endif
+                        <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-full border border-white/40 hover:bg-white/10 transition">
+                            Être prévenu par e-mail
+                        </a>
+                    @endif
+                </div>
             </div>
         </section>
 
@@ -86,23 +109,23 @@
         {{-- PK 1 : chiffres --}}
         <section class="bg-white py-16">
             <div class="max-w-5xl mx-auto px-4">
-                <div class="text-center"><span class="pk-marker justify-center">Chiffres</span></div>
+                <div class="text-center" data-reveal><span class="pk-marker justify-center">Chiffres</span></div>
                 <div class="pk-connector"></div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center mt-2">
-                    <div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center mt-2" data-reveal-groupe>
+                    <div data-reveal>
                         <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">{{ $this->edition->parcours->count() }}</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Parcours</p>
                     </div>
-                    <div>
+                    <div data-reveal>
                         <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">1</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Journée sportive</p>
                     </div>
-                    <div>
+                    <div data-reveal>
                         <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-turquoise);">100%</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Ouvert à tous</p>
                     </div>
-                    <div>
+                    <div data-reveal>
                         <p class="font-display font-extrabold text-3xl" style="color: var(--coffaci-violet);">2022</p>
                         <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">Depuis</p>
                     </div>
@@ -113,10 +136,10 @@
         {{-- PK 2 : l'organisation — mise en page asymétrique --}}
         <section class="bg-gray-50 border-y border-gray-200 py-20">
             <div class="max-w-6xl mx-auto px-4">
-                <div class="text-center"><span class="pk-marker justify-center">L'organisation</span></div>
+                <div class="text-center" data-reveal><span class="pk-marker justify-center">L'organisation</span></div>
                 <div class="pk-connector"></div>
 
-                <div class="grid lg:grid-cols-5 gap-10 items-start mt-4">
+                <div class="grid lg:grid-cols-5 gap-10 items-start mt-4" data-reveal>
                     @if ($this->edition->affiche)
                         <div class="lg:col-span-2 rounded-lg overflow-hidden shadow-md border border-gray-200 relative">
                             <div class="absolute top-0 left-0 right-0 h-1.5 flex z-10">
@@ -158,13 +181,16 @@
                             </div>
                         @endif
 
-                        <a href="{{ route('inscription') }}"
-                            class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3 rounded-md text-sm transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md"
-                            style="background-color: var(--coffaci-turquoise);"
-                            onmouseover="this.style.backgroundColor='var(--coffaci-violet)'"
-                            onmouseout="this.style.backgroundColor='var(--coffaci-turquoise)'">
-                            Je m'inscris
-                        </a>
+                        <div class="flex flex-wrap items-center gap-3">
+                            @if ($this->inscriptionsOuvertes)
+                                <a href="{{ route('inscription') }}"
+                                    class="inline-flex items-center gap-2 bg-coffaci-violet text-white font-semibold px-6 py-3 rounded-md text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-coffaci-violet-fonce hover:shadow-md">
+                                    Je m'inscris
+                                </a>
+                            @endif
+                            <x-partage :url="\App\Support\Seo::absolu('/')"
+                                       titre="Foulées des Forces Armées de Côte d'Ivoire : rejoins-nous sur la ligne de départ !" />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -187,7 +213,8 @@
             <div class="relative z-10 max-w-3xl mx-auto px-4 py-20 text-center w-full">
                 <span class="pk-marker justify-center" style="color: rgba(255,255,255,0.8);">Départ</span>
 
-                <h1 class="font-display font-bold text-3xl md:text-5xl text-white mt-6 leading-tight">
+                <h1 class="font-display font-bold text-3xl md:text-5xl text-white mt-6 leading-tight anim-entree">
+                    <span class="block font-mono-tag text-xs md:text-sm font-semibold uppercase tracking-widest text-coffaci-turquoise mb-4">Foulées des Forces Armées de Côte d'Ivoire</span>
                     Faire du sport un terrain commun<br class="hidden md:block"> entre l'Armée et la Nation
                 </h1>
 
@@ -213,10 +240,10 @@
         {{-- PK 1 : qui sommes-nous, mise en page éditoriale --}}
         <section class="bg-white py-20">
             <div class="max-w-5xl mx-auto px-4">
-                <div class="text-center"><span class="pk-marker justify-center">Qui sommes-nous</span></div>
+                <div class="text-center" data-reveal><span class="pk-marker justify-center">Qui sommes-nous</span></div>
                 <div class="pk-connector"></div>
 
-                <div class="grid md:grid-cols-12 gap-10 mt-2 items-start">
+                <div class="grid md:grid-cols-12 gap-10 mt-2 items-start" data-reveal>
                     <div class="md:col-span-4">
                         <p class="font-display font-extrabold text-3xl leading-tight text-coffaci-violet">
                             Depuis <span style="color: var(--coffaci-turquoise);">2022</span>,
@@ -247,10 +274,10 @@
         {{-- PK 2 : mission (extrait) + valeurs --}}
         <section class="bg-gray-50 border-y border-gray-200 py-20">
             <div class="max-w-5xl mx-auto px-4">
-                <div class="text-center"><span class="pk-marker justify-center">Mission &amp; valeurs</span></div>
+                <div class="text-center" data-reveal><span class="pk-marker justify-center">Mission &amp; valeurs</span></div>
                 <div class="pk-connector"></div>
 
-                <div class="grid md:grid-cols-2 gap-10 mt-2">
+                <div class="grid md:grid-cols-2 gap-10 mt-2" data-reveal>
                     <div>
                         <p class="font-mono-tag text-xs uppercase tracking-widest text-coffaci-turquoise mb-4">Notre mission</p>
                         <ul class="space-y-3">
@@ -303,10 +330,10 @@
     @if ($this->edition && $this->partenaires->isNotEmpty())
         <section class="bg-white border-b border-gray-200 py-20">
             <div class="max-w-6xl mx-auto px-4">
-                <div class="text-center"><span class="pk-marker justify-center"> Nos partenaires</span></div>
+                <div class="text-center" data-reveal><span class="pk-marker justify-center"> Nos partenaires</span></div>
                 <div class="pk-connector"></div>
 
-                <div class="flex flex-wrap items-center justify-center gap-6 mt-4">
+                <div class="flex flex-wrap items-center justify-center gap-6 mt-4" data-reveal>
                     @foreach ($this->partenaires as $partenaire)
                         @if ($partenaire->site_web)
                             <a href="{{ $partenaire->site_web }}" target="_blank" rel="noopener"
@@ -329,7 +356,7 @@
     {{-- ============================================ --}}
     <section class="bg-gray-50 py-20">
         <div class="max-w-6xl mx-auto px-4">
-            <div class="text-center"><span class="pk-marker justify-center">Actualités</span></div>
+            <div class="text-center" data-reveal><span class="pk-marker justify-center">Actualités</span></div>
             <div class="pk-connector"></div>
 
             <div class="flex items-end justify-between mb-8 mt-2">
@@ -342,9 +369,9 @@
             @if ($this->actualitesPhares->isEmpty())
                 <p class="text-gray-500 text-center py-10">Aucune actualité publiée pour le moment.</p>
             @else
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" data-reveal-groupe>
                     @foreach ($this->actualitesPhares as $actualite)
-                        <a href="{{ route('actualites.show', $actualite->slug) }}" class="block bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition motion-safe:hover:-translate-y-0.5">
+                        <a href="{{ route('actualites.show', $actualite->slug) }}" data-reveal class="block bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition motion-safe:hover:-translate-y-0.5">
                             @if ($actualite->image)
                                 <img loading="lazy" decoding="async" src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full h-40 object-cover">
                             @endif
@@ -361,6 +388,14 @@
         </div>
     </section>
 
+    @if ($this->parametre->whatsapp_groupe_url)
+        <section class="bg-white py-14 border-t border-gray-200">
+            <div class="max-w-2xl mx-auto px-4" data-reveal>
+                <x-groupe-whatsapp />
+            </div>
+        </section>
+    @endif
+
     {{-- ============================================ --}}
     {{-- PK Arrivée — bannière de clôture, slogan       --}}
     {{-- ============================================ --}}
@@ -373,12 +408,9 @@
                 <span class="text-white"> une Armée,</span>
                 <span style="color: var(--coffaci-violet);"> un même élan.</span>
             </h2>
-            @if ($this->edition)
+            @if ($this->inscriptionsOuvertes)
                 <a href="{{ route('inscription') }}"
-                    class="inline-flex items-center gap-2 text-white font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5"
-                    style="background-color: var(--coffaci-turquoise);"
-                    onmouseover="this.style.backgroundColor='var(--coffaci-violet)'"
-                    onmouseout="this.style.backgroundColor='var(--coffaci-turquoise)'">
+                    class="inline-flex items-center gap-2 bg-coffaci-turquoise text-coffaci-ink font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
                     Je m'inscris maintenant
                 </a>
             @else

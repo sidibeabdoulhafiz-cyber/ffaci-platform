@@ -33,6 +33,7 @@ class FormulaireInscription extends Component
     public ?string $date_naissance = null;
     public ?int $pays_id = null;
     public bool $consentement = false;
+    public bool $accepte_communications = true;
 
     public bool $inscriptionReussie = false;
     public ?string $numeroInscription = null;
@@ -44,17 +45,20 @@ class FormulaireInscription extends Component
     public ?string $erreurScan = null;
     public bool $champsPreRemplis = false;
 
-    public function mount(): void
-    {
-        if (! $this->edition) {
-            $this->redirectRoute('accueil');
-        }
-    }
-
     #[Computed]
     public function edition(): ?Edition
     {
-        return Edition::where('est_courante', true)->first();
+        return Edition::courante();
+    }
+
+    /**
+     * The page always exists (and stays indexed); the form only shows while
+     * registrations are open.
+     */
+    #[Computed]
+    public function ouvertes(): bool
+    {
+        return (bool) $this->edition?->inscriptionsSontOuvertes();
     }
 
     #[Computed]
@@ -204,8 +208,8 @@ class FormulaireInscription extends Component
     {
         $this->validate();
 
-        if (! $this->edition) {
-            $this->addError('general', 'Aucune édition n\'est ouverte aux inscriptions pour le moment.');
+        if (! $this->ouvertes) {
+            $this->addError('general', 'Les inscriptions sont fermées pour le moment.');
             return;
         }
 
@@ -231,7 +235,10 @@ class FormulaireInscription extends Component
             'email' => $this->email,
             'date_naissance' => $this->date_naissance,
             'consentement_at' => now(),
+            'accepte_communications' => $this->accepte_communications,
         ]);
+
+        \App\Jobs\EnvoyerRecuInscription::dispatch($participant);
 
         $this->numeroInscription = $participant->numero_inscription;
         $this->inscriptionReussie = true;

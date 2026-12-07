@@ -18,6 +18,16 @@ class PaysResource extends Resource
 {
     protected static ?string $model = Pays::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Configuration';
+
+    protected static ?string $navigationLabel = "Pays";
+
+    protected static ?string $modelLabel = 'pays';
+
+    protected static ?string $pluralModelLabel = 'pays';
+
+    protected static ?int $navigationSort = 110;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nom';

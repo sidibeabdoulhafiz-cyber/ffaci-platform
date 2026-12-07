@@ -18,6 +18,16 @@ class PartenaireResource extends Resource
 {
     protected static ?string $model = Partenaire::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Contenu du site';
+
+    protected static ?string $navigationLabel = "Partenaires";
+
+    protected static ?string $modelLabel = 'partenaire';
+
+    protected static ?string $pluralModelLabel = 'partenaires';
+
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nom';

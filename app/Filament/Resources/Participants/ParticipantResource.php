@@ -20,6 +20,16 @@ class ParticipantResource extends Resource
 {
     protected static ?string $model = Participant::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Événement';
+
+    protected static ?string $navigationLabel = "Participants";
+
+    protected static ?string $modelLabel = 'participant';
+
+    protected static ?string $pluralModelLabel = 'participants';
+
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'numero_inscription';

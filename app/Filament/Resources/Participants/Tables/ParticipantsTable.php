@@ -6,7 +6,11 @@ use App\Enums\Sexe;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use App\Services\WhatsAppService;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -71,8 +75,20 @@ class ParticipantsTable
                     ->relationship('parcours', 'nom'),
                 SelectFilter::make('sexe')
                     ->options(Sexe::class),
+                TernaryFilter::make('accepte_communications')
+                    ->label('Accepte les annonces'),
             ])
             ->recordActions([
+                Action::make('whatsapp')
+                    ->label('WhatsApp')
+                    ->icon('heroicon-o-chat-bubble-left-right')
+                    ->color('success')
+                    ->url(fn ($record) => ($numero = WhatsAppService::numeroParticipant($record))
+                        ? 'https://wa.me/'.$numero.'?text='.rawurlencode(
+                            'Bonjour '.$record->prenom.', votre inscription aux Foulées des Forces Armées de Côte d\'Ivoire est confirmée. '
+                            .'N° '.$record->numero_inscription.'. Votre reçu : '.$record->urlRecu())
+                        : null)
+                    ->openUrlInNewTab(),
                 ViewAction::make(),
                 EditAction::make(),
             ])

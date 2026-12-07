@@ -10,6 +10,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class EditionForm
@@ -80,7 +82,27 @@ class EditionForm
                     ->required()
                     ->default(StatutEdition::Brouillon),
                 Toggle::make('est_courante')
+                    ->label('Édition affichée sur le site')
                     ->default(false),
+                Section::make('Inscriptions')
+                    ->description('Les pages Programme et Inscription restent en ligne même quand les inscriptions sont fermées.')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('inscriptions_ouvertes')
+                            ->label('Inscriptions ouvertes')
+                            ->helperText('Décochez pour fermer les inscriptions immédiatement.')
+                            ->default(true),
+                        DateTimePicker::make('cloture_inscriptions_at')
+                            ->label('Fermeture automatique le')
+                            ->helperText('Facultatif. Les inscriptions se ferment seules à cette date.')
+                            ->seconds(false),
+                        Textarea::make('message_inscriptions_fermees')
+                            ->label('Message affiché quand les inscriptions sont fermées')
+                            ->placeholder('Ex. : Les inscriptions sont closes, merci pour votre engouement ! Rendez-vous le jour J.')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 }

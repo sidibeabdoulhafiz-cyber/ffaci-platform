@@ -19,6 +19,16 @@ class GalerieResource extends Resource
 {
     protected static ?string $model = Galerie::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Contenu du site';
+
+    protected static ?string $navigationLabel = "Galeries photos";
+
+    protected static ?string $modelLabel = 'album';
+
+    protected static ?string $pluralModelLabel = 'albums';
+
+    protected static ?int $navigationSort = 2;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nom';

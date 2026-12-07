@@ -18,6 +18,9 @@ class InscriptionNewsletter extends Component
 
     public bool $envoye = false;
 
+    /** 'sombre' (footer) or 'clair' (light page background). */
+    public string $variante = 'sombre';
+
     public function inscrire(): void
     {
         if ($this->entreprise !== '') {

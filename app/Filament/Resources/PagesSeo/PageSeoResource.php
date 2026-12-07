@@ -21,6 +21,8 @@ class PageSeoResource extends Resource
 {
     protected static ?string $model = PageSeo::class;
 
+    protected static ?string $slug = 'referencement';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMagnifyingGlass;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Configuration';

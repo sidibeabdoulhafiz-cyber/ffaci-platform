@@ -23,7 +23,7 @@ class GalerieDetail extends Component
     {
         $g = $this->galerie;
         $seo = new Seo(
-            titre: $g->nom.' — Galerie photos',
+            titre: 'Photos : '.$g->nom,
             description: $g->description,
             image: $g->couverture ?: $g->photos->first()?->image,
             fil: [

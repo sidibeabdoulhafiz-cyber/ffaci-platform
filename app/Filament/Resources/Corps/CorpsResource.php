@@ -18,6 +18,16 @@ class CorpsResource extends Resource
 {
     protected static ?string $model = Corps::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Configuration';
+
+    protected static ?string $navigationLabel = 'Corps';
+
+    protected static ?string $modelLabel = 'corps';
+
+    protected static ?string $pluralModelLabel = 'corps';
+
+    protected static ?int $navigationSort = 120;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nom';

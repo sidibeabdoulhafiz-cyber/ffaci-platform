@@ -20,6 +20,16 @@ class EditionResource extends Resource
 {
     protected static ?string $model = Edition::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Événement';
+
+    protected static ?string $navigationLabel = "Éditions";
+
+    protected static ?string $modelLabel = 'édition';
+
+    protected static ?string $pluralModelLabel = 'éditions';
+
+    protected static ?int $navigationSort = 1;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'nom';
