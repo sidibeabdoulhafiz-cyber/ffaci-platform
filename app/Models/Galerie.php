@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,10 @@ use Illuminate\Support\Str;
 
 class Galerie extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Album';
+
     protected $fillable = ['edition_id', 'nom', 'slug', 'description', 'couverture', 'publie'];
 
     protected $casts = ['publie' => 'boolean'];
@@ -56,6 +61,17 @@ class Galerie extends Model
 
     public function photos(): HasMany
     {
-        return $this->hasMany(Photo::class);
+        return $this->hasMany(Photo::class)->orderBy('ordre')->orderBy('id');
+    }
+
+    /** Chosen cover, otherwise the first photo of the album. */
+    public function imageCouverture(): ?string
+    {
+        if ($this->couverture) {
+            return $this->couverture;
+        }
+        $premiere = $this->relationLoaded('photos') ? $this->photos->first() : $this->photos()->first();
+
+        return $premiere?->miniature ?: $premiere?->image;
     }
 }

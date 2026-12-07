@@ -2,10 +2,13 @@
 
 namespace App\Livewire\Pages;
 
+use App\Models\Contenu;
+use App\Models\MessageContact;
 use App\Models\ParametreSite;
 use App\Support\Seo;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -21,6 +24,10 @@ class Contact extends Component
 
     public string $email = '';
 
+    public string $telephone = '';
+
+    public string $sujet = '';
+
     public string $message = '';
 
     /** Honeypot: hidden from people, filled in by bots. */
@@ -33,6 +40,8 @@ class Contact extends Component
         return [
             'nom' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
+            'telephone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9 +().-]{6,30}$/'],
+            'sujet' => ['required', 'string', Rule::in($this->sujets())],
             'message' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -41,7 +50,7 @@ class Contact extends Component
     {
         // Bots that fill the hidden field get the success screen and nothing is sent.
         if ($this->site_web !== '') {
-            $this->reset(['nom', 'email', 'message', 'site_web']);
+            $this->reset(['nom', 'email', 'telephone', 'sujet', 'message', 'site_web']);
             $this->envoye = true;
 
             return;
@@ -73,6 +82,12 @@ class Contact extends Component
 
         $this->reset(['nom', 'email', 'message']);
         $this->envoye = true;
+    }
+
+    /** @return array<int, string> subjects offered in the list (editable in "Textes du site") */
+    public function sujets(): array
+    {
+        return Contenu::liste('contact.sujets');
     }
 
     public function getParametreProperty(): ParametreSite

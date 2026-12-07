@@ -25,7 +25,7 @@
                     <dt class="text-gray-500">Inscrit le</dt><dd class="font-medium">{{ $participant->created_at->translatedFormat('d F Y à H\hi') }}</dd>
                 </dl>
 
-                <p class="mt-6 text-sm text-gray-600">Présentez ce reçu (ou votre numéro) lors du retrait de votre dossard.</p>
+                <p class="mt-6 text-sm text-gray-600">Présentez ce reçu (ou votre numéro) lors du retrait de votre languette.</p>
 
                 <button type="button" onclick="window.print()"
                         class="mt-6 w-full bg-primaire text-white font-semibold px-6 py-3 rounded-md text-sm hover:bg-primaire-fonce transition print:hidden">

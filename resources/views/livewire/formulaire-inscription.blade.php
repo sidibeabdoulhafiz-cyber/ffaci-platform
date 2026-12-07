@@ -68,7 +68,9 @@
             </div>
         </div>
 
-        <div class="mt-8 rounded-xl border border-gray-200 bg-white p-5">
+        <x-page-facebook class="mt-8" />
+
+        <div class="mt-6 rounded-xl border border-gray-200 bg-white p-5">
             <livewire:inscription-newsletter variante="clair" />
         </div>
 
@@ -86,7 +88,7 @@
             </figure>
         @endif
 
-        <div class="text-center mb-8">
+        <div class="text-center mb-6">
             <span class="font-mono-tag text-xs tracking-widest text-accent uppercase">
                 {{ $this->edition->nom }} édition · {{ $this->edition->annee }}
             </span>
@@ -102,246 +104,273 @@
         </div>
 
         {{-- ============================ --}}
-        {{-- CHOIX DU MODE D'INSCRIPTION   --}}
+        {{-- LECTURE DE LA CNI (facultatif) --}}
+        {{-- Read in the browser: the photo never leaves the phone. --}}
         {{-- ============================ --}}
-        <div class="grid grid-cols-2 gap-3 mb-6">
-            <button type="button" wire:click="choisirMode('classique')"
-                class="border rounded-lg py-3 px-4 text-sm font-medium transition
-                {{ $modeInscription === 'classique' ? 'border-primaire bg-primaire/5 text-gray-800' : 'border-gray-300 text-gray-500' }}">
-                Inscription classique
-            </button>
-            <button type="button" wire:click="choisirMode('rapide')"
-                class="border rounded-lg py-3 px-4 text-sm font-medium transition
-                {{ $modeInscription === 'rapide' ? 'border-accent bg-accent/10 text-gray-800' : 'border-gray-300 text-gray-500' }}">
-                ⚡ Scan de CNI (rapide)
-            </button>
+        <div wire:ignore x-data="scanCni" class="mb-6 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+            <div class="flex items-center gap-4">
+                <div class="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-papier ring-1 ring-gray-200">
+                    <template x-if="apercu"><img :src="apercu" alt="" class="h-full w-full object-cover"></template>
+                    <div x-show="!apercu" class="absolute inset-2 rounded border-2 border-dashed border-primaire/40"></div>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="font-display font-bold text-gray-800 leading-tight">Gagnez du temps avec votre CNI</p>
+                    <p class="text-xs text-gray-500 mt-0.5" x-show="etat === 'attente'">Photographiez le recto : nom, prénom, date de naissance et sexe se remplissent seuls.</p>
+                    <p class="text-xs text-gray-600 mt-0.5" x-show="etat === 'lecture'" x-text="message" x-cloak></p>
+                    <p class="text-xs text-green-700 mt-0.5 font-medium" x-show="etat === 'termine'" x-cloak>Carte lue. Vérifiez les champs ci-dessous.</p>
+                    <p class="text-xs text-red-600 mt-0.5" x-show="etat === 'erreur'" x-text="message" x-cloak></p>
+                </div>
+            </div>
+
+            <div x-show="etat === 'lecture'" x-cloak class="mt-4 h-1.5 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-label="Lecture de la carte">
+                <div class="h-full rounded-full bg-accent transition-all duration-300" :style="`width: ${Math.round(part * 100)}%`"></div>
+            </div>
+
+            <label x-show="etat !== 'lecture'"
+                class="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primaire/30 px-5 py-3 text-sm font-semibold text-primaire transition hover:bg-primaire hover:text-white">
+                <input type="file" accept="image/*" capture="environment" class="sr-only" @change="choisir($event)">
+                <span x-text="etat === 'attente' ? 'Prendre la carte en photo' : 'Reprendre une photo'">Prendre la carte en photo</span>
+            </label>
+
+            <details class="mt-3 text-xs text-gray-500" x-show="etat !== 'termine'">
+                <summary class="cursor-pointer select-none">Conseils pour une bonne lecture</summary>
+                <ul class="mt-2 space-y-1 pl-4 list-disc">
+                    <li>Posez la carte à plat sur un fond sombre, bien éclairée, sans flash.</li>
+                    <li>Cadrez la carte entière, qu'elle remplisse presque toute la photo.</li>
+                    <li>Évitez les reflets sur la partie plastifiée.</li>
+                    <li>Le verso (les 3 lignes de chiffres et de lettres) fonctionne aussi.</li>
+                </ul>
+                <p class="mt-2">La photo est lue sur votre téléphone et n'est jamais envoyée ni conservée.</p>
+            </details>
         </div>
 
-        @if ($champsPreRemplis)
-            <div class="border border-green-200 bg-green-50 text-green-700 text-sm rounded-md p-4 mb-6">
-                Vos informations ont été pré-remplies depuis votre CNI. Vérifiez-les avant de valider.
-            </div>
-        @endif
-
-        @if ($modeInscription === 'rapide')
-            {{-- ============================ --}}
-            {{-- MODULE SCAN CNI               --}}
-            {{-- ============================ --}}
-            <div class="border border-gray-200 rounded-lg p-6 text-center mb-6">
-                <div
-                    class="w-14 h-14 rounded-full bg-accent/10 text-primaire flex items-center justify-center mx-auto mb-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 9a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12a2 2 0 104 0 2 2 0 00-4 0z" />
-                    </svg>
-                </div>
-
-                <h2 class="font-display font-semibold text-gray-800 mb-1">Scannez votre CNI</h2>
-                <p class="text-sm text-gray-500 mb-5">Vos informations seront extraites automatiquement</p>
-
-                <input type="file" id="photoCni" wire:model="photoCni" accept="image/*" capture="environment"
-                    class="hidden">
-                <label for="photoCni"
-                    class="inline-block border border-gray-300 rounded-md px-6 py-2.5 text-sm font-medium text-gray-700 cursor-pointer hover:border-accent transition">
-                    Prendre une photo / choisir un fichier
-                </label>
-
-                @if ($photoCni)
-                    <div class="mt-4">
-                        <img src="{{ $photoCni->temporaryUrl() }}"
-                            class="max-h-48 mx-auto rounded-md border border-gray-200">
-                    </div>
-                @endif
-
-                @error('photoCni')
-                    <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
-                @enderror
-
-                @if ($erreurScan)
-                    <div class="border border-red-200 bg-red-50 text-red-600 text-sm rounded-md p-4 mt-4 text-left">
-                        {{ $erreurScan }}
-                        <p class="mt-1 text-xs text-red-500">Vous pouvez reprendre une photo ou basculer en inscription
-                            classique.</p>
-                    </div>
-                @endif
-
-                @if ($photoCni)
-                    <button type="button" wire:click="analyserCni" wire:loading.attr="disabled"
-                        wire:target="analyserCni"
-                        class="w-full bg-primaire text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-primaire-fonce transition disabled:opacity-50 mt-4">
-                        <span wire:loading.remove wire:target="analyserCni">Analyser ma CNI</span>
-                        <span wire:loading wire:target="analyserCni">Analyse en cours...</span>
-                    </button>
-                @endif
-            </div>
-        @endif
-        {{-- ============================ --}}
-        {{-- FORMULAIRE                    --}}
-        {{-- ============================ --}}
-
         @error('general')
-            <div class="border border-red-200 bg-red-50 text-red-600 text-sm rounded-md p-4 mb-6">
+            <div class="border border-red-200 bg-red-50 text-red-600 text-sm rounded-xl p-4 mb-6">
                 {{ $message }}
             </div>
         @enderror
 
-        <form wire:submit="inscrire" class="space-y-4">
+        @php
+            $champ = 'mt-1.5 w-full rounded-xl border-0 bg-gray-100 px-4 py-3 text-base text-encre transition placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent';
+            $libelle = 'text-sm font-semibold text-gray-700';
+            $erreur = 'text-xs text-red-500 mt-1';
+        @endphp
 
-            {{-- Nom / Prénom --}}
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="text-sm font-medium text-gray-700">Nom</label>
-                    <input type="text" wire:model="nom" autocomplete="family-name"
-                        class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                    @error('nom')
-                        <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div>
-                    <label class="text-sm font-medium text-gray-700">Prénom</label>
-                    <input type="text" wire:model="prenom" autocomplete="given-name"
-                        class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                    @error('prenom')
-                        <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
+        <form wire:submit="inscrire" x-data="progressionInscription" class="-mx-4 bg-white px-4 pb-6 sm:mx-0 sm:rounded-3xl sm:p-6 sm:ring-1 sm:ring-gray-200 sm:shadow-sm" novalidate>
 
-            {{-- Nationalité --}}
-            <div>
-                <label class="text-sm font-medium text-gray-700">Nationalité</label>
-                <select wire:model="pays_id"
-                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                    <option value="">Sélectionnez...</option>
-                    @foreach ($this->paysListe as $pays)
-                        <option value="{{ $pays->id }}">{{ $pays->nom }}</option>
+            {{-- Stepper + bar, kept in view while scrolling. All steps stay on one page. --}}
+            @php
+                $etapes = [
+                    ['Vous', "'nom','prenom','sexe'"],
+                    ['Votre course', "'parcours'"],
+                    ['Vous joindre', "'whatsapp','pays','consentement'"],
+                ];
+            @endphp
+            <div class="sticky top-16 md:top-20 z-30 -mx-4 sm:-mx-6 bg-white/95 px-4 sm:px-6 pt-3 pb-3 backdrop-blur sm:rounded-t-3xl">
+                <ol class="flex items-start justify-between gap-2">
+                    @foreach ($etapes as $i => [$nomEtape, $champsEtape])
+                        <li class="flex flex-1 flex-col items-center gap-1 text-center">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition"
+                                :class="fait({{ $champsEtape }}) ? 'bg-green-600 text-white' : 'bg-accent/15 text-encre'">
+                                <span x-show="!fait({{ $champsEtape }})">{{ $i + 1 }}</span>
+                                <svg x-show="fait({{ $champsEtape }})" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <span class="text-[11px] font-semibold text-gray-600">{{ $nomEtape }}</span>
+                        </li>
                     @endforeach
-                </select>
-                @error('pays_id')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- WhatsApp — mis en avant --}}
-            <div>
-                <label class="text-sm font-medium text-gray-700 flex items-center gap-1.5">
-                    Numéro WhatsApp
-                    <span class="font-mono-tag text-[10px] bg-green-50 text-green-700 px-1.5 py-0.5 rounded">
-                        Canal principal
-                    </span>
-                </label>
-                <input type="tel" wire:model="whatsapp" placeholder="Ex: 0700000000" autocomplete="tel"
-                    inputmode="tel"
-                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                <p class="text-xs text-gray-400 mt-1">Vous serez contacté uniquement via ce numéro.</p>
-                @error('whatsapp')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Sexe — version robuste avec radio visible --}}
-            <div>
-                <label class="text-sm font-medium text-gray-700">Sexe</label>
-                <div class="grid grid-cols-2 gap-3 mt-1">
-                    @foreach ($this->sexeOptions as $option)
-                        @php $valeur = $option->value ?? $option->name; @endphp
-                        <label for="sexe_{{ $valeur }}"
-                            class="flex items-center gap-3 border rounded-md px-4 py-3 text-sm cursor-pointer transition
-                                   {{ $sexe === $valeur ? 'border-primaire bg-green-50 text-gray-800 font-medium' : 'border-gray-300 text-gray-600 hover:border-gray-400' }}">
-                            <input type="radio" id="sexe_{{ $valeur }}" wire:model.live="sexe"
-                                value="{{ $valeur }}"
-                                class="w-4 h-4 text-primaire focus:ring-accent border-gray-300">
-                            {{ ucfirst($valeur) }}
-                        </label>
-                    @endforeach
+                </ol>
+                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-label="Progression de l'inscription"
+                    :aria-valuenow="pourcentage" aria-valuemin="0" aria-valuemax="100">
+                    <div class="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                        :class="pourcentage === 100 && 'bg-green-600!'" :style="`width: ${pourcentage}%`" style="width: 0"></div>
                 </div>
-                @error('sexe')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Parcours --}}
-            <div>
-                <label class="text-sm font-medium text-gray-700">Parcours</label>
-                <select wire:model="parcours_id"
-                    class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                    <option value="">Sélectionnez...</option>
-                    @foreach ($this->parcoursListe as $parcours)
-                        <option value="{{ $parcours->id }}">
-                            {{ $parcours->nom }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('parcours_id')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            {{-- Facultatifs --}}
-            <details class="border border-gray-200 rounded-md">
-                <summary class="px-4 py-3 text-sm font-medium text-gray-600 cursor-pointer select-none">
-                    Informations complémentaires (facultatif)
-                </summary>
-                <div class="px-4 pb-4 space-y-4">
-                    <div>
-                        <label class="text-sm font-medium text-gray-700">Numéro de CNI (facultatif)</label>
-                        <input type="text" wire:model="numero_cni" placeholder="CI006043068"
-                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                        @error('numero_cni')
-                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="text-sm font-medium text-gray-700">Email</label>
-                        <input type="email" wire:model="email" autocomplete="email"
-                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                        @error('email')
-                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="text-sm font-medium text-gray-700">Date de naissance</label>
-                        <input type="date" wire:model.live="date_naissance"
-                            class="mt-1 w-full border border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
-                        @if ($this->age !== null)
-                            <p class="text-xs text-gray-400 mt-1">Âge calculé : {{ $this->age }} ans</p>
-                        @endif
-                        @error('date_naissance')
-                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-            </details>
-
-            <div>
-                <label for="consentement" class="flex items-start gap-3 text-sm text-gray-600 leading-relaxed cursor-pointer">
-                    <input type="checkbox" id="consentement" wire:model="consentement"
-                        class="mt-0.5 w-5 h-5 shrink-0 rounded border-gray-300 text-primaire focus:ring-accent">
-                    <span>
-                        J'accepte que les informations saisies soient utilisées par le {{ \App\Models\ParametreSite::current()->nom_plateforme }}
-                        pour gérer mon inscription et l'organisation de la course.
-                    </span>
-                </label>
-                @error('consentement')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                @enderror
-                <p class="text-xs text-gray-500 mt-2 ml-8">
-                    En savoir plus : <a href="{{ route('legal', 'confidentialite') }}" class="underline" target="_blank">politique de confidentialité</a>.
+                <p class="mt-1.5 text-right text-[11px] font-semibold text-gray-500">
+                    <span wire:loading.remove wire:target="inscrire" x-text="pourcentage === 100 ? 'Prêt à valider' : pourcentage + ' % complété'"></span>
+                    <span wire:loading wire:target="inscrire" class="text-primaire">Inscription en cours…</span>
                 </p>
             </div>
 
-            <label for="accepte_communications" class="flex items-start gap-3 text-sm text-gray-600 leading-relaxed cursor-pointer">
-                <input type="checkbox" id="accepte_communications" wire:model="accepte_communications"
-                    class="mt-0.5 w-5 h-5 shrink-0 rounded border-gray-300 text-primaire focus:ring-accent">
-                <span>Je souhaite être prévenu(e) de l'ouverture des inscriptions des prochaines éditions (e-mail ou WhatsApp).</span>
-            </label>
+            @if ($champsPreRemplis)
+                <div class="mt-4 rounded-xl bg-green-50 p-4 text-sm text-green-800">
+                    Informations reprises de votre carte. Vérifiez-les, puis complétez le reste.
+                </div>
+            @endif
+
+            {{-- 1. Vous --}}
+            <section class="mt-6 space-y-4" aria-labelledby="etape-1">
+                <h2 id="etape-1" class="font-display text-base font-bold text-encre">1. Vous</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="nom" class="{{ $libelle }}">Nom</label>
+                        <input id="nom" type="text" wire:model="nom" data-requis="nom" autocomplete="family-name" autocapitalize="characters" class="{{ $champ }}">
+                        @error('nom') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="prenom" class="{{ $libelle }}">Prénom(s)</label>
+                        <input id="prenom" type="text" wire:model="prenom" data-requis="prenom" autocomplete="given-name" autocapitalize="words" class="{{ $champ }}">
+                        @error('prenom') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend class="{{ $libelle }}">Sexe</legend>
+                    <div class="grid grid-cols-2 gap-3 mt-1.5">
+                        @foreach ($this->sexeOptions as $option)
+                            @php $valeur = $option->value ?? $option->name; @endphp
+                            <label for="sexe_{{ $valeur }}" @class([
+                                'flex items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold cursor-pointer transition has-focus-visible:ring-2 has-focus-visible:ring-accent',
+                                'bg-primaire text-white' => $sexe === $valeur,
+                                'bg-gray-100 text-gray-700 hover:bg-gray-200' => $sexe !== $valeur,
+                            ])>
+                                <input type="radio" id="sexe_{{ $valeur }}" wire:model.live="sexe" data-requis="sexe" value="{{ $valeur }}" class="sr-only">
+                                {{ ucfirst($valeur) }}
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('sexe') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                </fieldset>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="date_naissance" class="{{ $libelle }}">Naissance <span class="font-normal text-gray-400">(facultatif)</span></label>
+                        <input id="date_naissance" type="date" wire:model.live="date_naissance" class="{{ $champ }}">
+                        @if ($this->age !== null)
+                            <p class="text-xs text-gray-500 mt-1">{{ $this->age }} ans</p>
+                        @endif
+                        @error('date_naissance') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="numero_cni" class="{{ $libelle }}">N° CNI <span class="font-normal text-gray-400">(facultatif)</span></label>
+                        <input id="numero_cni" type="text" wire:model="numero_cni" placeholder="CI000000000" autocapitalize="characters" class="{{ $champ }}">
+                        @error('numero_cni') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </section>
+
+            {{-- 2. Votre course: the automatic choice is pre-selected and can be changed. --}}
+            <section class="mt-8 space-y-3" aria-labelledby="etape-2">
+                <h2 id="etape-2" class="font-display text-base font-bold text-encre">2. Votre course</h2>
+                <fieldset class="grid gap-2.5">
+                    <legend class="sr-only">Parcours</legend>
+                    @foreach ($this->parcoursListe as $parcours)
+                        @php $choisi = (int) $parcours_id === $parcours->id; @endphp
+                        <label for="parcours_{{ $parcours->id }}" @class([
+                            'flex items-center gap-4 rounded-2xl p-3 cursor-pointer transition has-focus-visible:ring-2 has-focus-visible:ring-accent',
+                            'bg-primaire text-white shadow-lg shadow-primaire/20' => $choisi,
+                            'bg-gray-100 hover:bg-gray-200' => ! $choisi,
+                        ])>
+                            <input type="radio" id="parcours_{{ $parcours->id }}" wire:model.live="parcours_id" data-requis="parcours" value="{{ $parcours->id }}" class="sr-only">
+                            <span @class([
+                                'flex h-12 w-16 shrink-0 items-center justify-center rounded-xl font-display text-lg font-extrabold leading-none',
+                                'bg-white/15 text-white' => $choisi,
+                                'bg-white text-primaire' => ! $choisi,
+                            ])>{{ $parcours->distanceAffichee() }}</span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-bold">{{ $parcours->nom }}</span>
+                                @if ($public = $parcours->publicAffiche())
+                                    <span @class(['block text-xs leading-snug', 'text-white/80' => $choisi, 'text-gray-500' => ! $choisi])>{{ $public }}</span>
+                                @endif
+                            </span>
+                        </label>
+                    @endforeach
+                </fieldset>
+                @error('parcours_id') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+            </section>
+
+            {{-- 3. Vous joindre --}}
+            <section class="mt-8 space-y-4" aria-labelledby="etape-3">
+                <h2 id="etape-3" class="font-display text-base font-bold text-encre">3. Vous joindre</h2>
+                {{-- Nationality first: it sets the dialling code of the WhatsApp number at once (no server round trip). --}}
+                <div x-data="{
+                        indicatif: '',
+                        max: 12,
+                        exemple: '',
+                        lire() {
+                            const o = this.$refs.pays.selectedOptions[0]
+                            this.indicatif = o?.dataset.indicatif || ''
+                            this.max = Number(o?.dataset.max || 12)
+                            this.exemple = o?.dataset.exemple || ''
+                        },
+                        // Digits only; length capped by the country (16 when typed with its own +code).
+                        chiffres(e) {
+                            const v = e.target.value
+                            const plus = v.trim().startsWith('+')
+                            const propre = (plus ? '+' : '') + v.replace(/\D/g, '').slice(0, plus ? 15 : this.max)
+                            if (propre !== v) e.target.value = propre
+                        },
+                    }" x-init="$nextTick(() => lire())" class="space-y-4">
+                    <div>
+                        <label for="pays_id" class="{{ $libelle }}">Nationalité</label>
+                        <select id="pays_id" x-ref="pays" @change="lire()" wire:model.live="pays_id" data-requis="pays" class="{{ $champ }}">
+                            <option value="">Sélectionnez…</option>
+                            @foreach ($this->paysListe as $pays)
+                                <option value="{{ $pays->id }}" data-indicatif="{{ $pays->indicatif_telephone }}"
+                                    data-max="{{ \App\Support\Telephone::longueurMax($pays->code_iso) }}"
+                                    data-exemple="{{ \App\Support\Telephone::exemple($pays->code_iso) }}">{{ $pays->nom }}</option>
+                            @endforeach
+                        </select>
+                        @error('pays_id') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="whatsapp" class="{{ $libelle }}">Numéro WhatsApp</label>
+                        <div @class([
+                            'mt-1.5 flex items-stretch overflow-hidden rounded-xl bg-gray-100 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-accent',
+                            'ring-2 ring-red-400' => $errors->has('whatsapp'),
+                        ])>
+                            <span x-show="indicatif" x-text="indicatif"
+                                class="flex shrink-0 items-center border-r border-gray-200 px-3 text-base font-semibold text-gray-700">{{ $this->paysChoisi?->indicatif_telephone }}</span>
+                            <input id="whatsapp" type="tel" wire:model.blur="whatsapp" data-requis="whatsapp"
+                                @input="chiffres($event)" maxlength="16"
+                                :placeholder="exemple || 'Votre numéro'" placeholder="{{ \App\Support\Telephone::exemple($this->paysChoisi?->code_iso) }}"
+                                autocomplete="tel-national" inputmode="tel"
+                                class="w-full min-w-0 border-0 bg-transparent px-4 py-3 text-base tracking-wide text-encre placeholder:text-gray-400 focus:outline-none focus:ring-0"
+                                aria-describedby="aide-whatsapp">
+                        </div>
+                        @error('whatsapp')
+                            <p class="{{ $erreur }}">{{ $message }}</p>
+                        @else
+                            <p id="aide-whatsapp" class="text-xs text-gray-500 mt-1">Votre reçu et les informations de la course arrivent sur ce numéro.</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="{{ $libelle }}">E-mail <span class="font-normal text-gray-400">(facultatif)</span></label>
+                    <input id="email" type="email" wire:model.blur="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"
+                        placeholder="nom@exemple.com" @class([$champ, 'ring-2 ring-red-400' => $errors->has('email')])>
+                    @error('email') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="space-y-3 pt-1">
+                    <div>
+                        <label for="consentement" class="flex items-start gap-3 text-sm text-gray-600 leading-relaxed cursor-pointer">
+                            <input type="checkbox" id="consentement" wire:model="consentement" data-requis="consentement"
+                                class="mt-0.5 w-5 h-5 shrink-0 rounded border-gray-300 text-primaire focus:ring-accent">
+                            <span>
+                                J'accepte que les informations saisies soient utilisées par le {{ \App\Models\ParametreSite::current()->nom_plateforme }}
+                                pour gérer mon inscription et l'organisation de la course.
+                                <a href="{{ route('legal', 'confidentialite') }}" class="underline" target="_blank">Politique de confidentialité</a>.
+                            </span>
+                        </label>
+                        @error('consentement') <p class="{{ $erreur }}">{{ $message }}</p> @enderror
+                    </div>
+
+                    <label for="accepte_communications" class="flex items-start gap-3 text-sm text-gray-600 leading-relaxed cursor-pointer">
+                        <input type="checkbox" id="accepte_communications" wire:model="accepte_communications"
+                            class="mt-0.5 w-5 h-5 shrink-0 rounded border-gray-300 text-primaire focus:ring-accent">
+                        <span>Je souhaite être prévenu(e) de l'ouverture des inscriptions des prochaines éditions.</span>
+                    </label>
+                </div>
+            </section>
 
             <button type="submit" wire:loading.attr="disabled" wire:target="inscrire"
-                class="w-full bg-primaire text-white font-semibold px-6 py-4 rounded-md text-base hover:bg-primaire-fonce transition disabled:opacity-50 mt-2">
+                class="mt-8 w-full rounded-full bg-accent px-6 py-4 text-base font-bold text-encre shadow-lg shadow-accent/30 transition hover:brightness-95 disabled:opacity-60">
                 <span wire:loading.remove wire:target="inscrire">Valider mon inscription</span>
-                <span wire:loading wire:target="inscrire">Inscription en cours...</span>
+                <span wire:loading wire:target="inscrire" class="inline-flex items-center gap-2">
+                    <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                    Inscription en cours…
+                </span>
             </button>
         </form>
     @endif

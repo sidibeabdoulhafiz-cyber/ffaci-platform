@@ -24,13 +24,33 @@
 
 
     {{-- Qui sommes-nous --}}
-    <section class="py-20 md:py-24 bg-white">
-        <div class="max-w-4xl mx-auto px-6">
-            <x-titre-section surtitre="Qui sommes-nous" :titre="Contenu::texte('apropos.qui_titre')" :centre="false" />
-            <div class="space-y-6 text-gray-600 leading-8" data-reveal>
-                @foreach (Contenu::paragraphes('apropos.qui_texte') as $p)
-                    <p>{{ $p }}</p>
-                @endforeach
+    @php
+        // Photos in three circles: a large one behind, two small ones in front.
+        $cercles = [[], [], []];
+        foreach (Contenu::liste('apropos.photos') as $n => $photo) { $cercles[$n % 3][] = $photo; }
+        $avecPhotos = (bool) $cercles[0];
+    @endphp
+    <section class="py-20 md:py-24 bg-white overflow-hidden">
+        <div class="{{ $avecPhotos ? 'max-w-6xl grid lg:grid-cols-2 gap-14 lg:gap-16 items-center' : 'max-w-4xl' }} mx-auto px-6">
+            @if ($avecPhotos)
+                <div class="relative mx-auto w-full max-w-md aspect-square" aria-hidden="true" data-reveal>
+                    <x-photos-defilantes :photos="$cercles[0]" class="absolute right-0 top-0 w-[78%] aspect-square rounded-full shadow-2xl" />
+                    @if ($cercles[1])
+                        <x-photos-defilantes :photos="$cercles[1]" delai="2000" class="absolute left-0 bottom-[4%] w-[44%] aspect-square rounded-full ring-8 ring-white shadow-xl" />
+                    @endif
+                    @if ($cercles[2])
+                        <x-photos-defilantes :photos="$cercles[2]" delai="4000" class="absolute left-[6%] top-[6%] w-[28%] aspect-square rounded-full ring-8 ring-white shadow-lg" />
+                    @endif
+                    <span class="absolute right-[6%] bottom-0 w-14 h-14 rounded-full bg-accent/90"></span>
+                </div>
+            @endif
+            <div>
+                <x-titre-section surtitre="Qui sommes-nous" :titre="Contenu::texte('apropos.qui_titre')" :centre="false" />
+                <div class="space-y-6 text-gray-600 leading-8" data-reveal>
+                    @foreach (Contenu::paragraphes('apropos.qui_texte') as $p)
+                        <p>{{ $p }}</p>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>

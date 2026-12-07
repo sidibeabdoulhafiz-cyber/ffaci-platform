@@ -65,9 +65,9 @@
                     <p class="mt-4 text-gray-600 max-w-2xl mx-auto">Les parcours retenus, leurs horaires et le lieu sont précisés à chaque édition.</p>
                 @endunless
             </x-titre-section>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $parcours->count()) }} gap-5" data-reveal-groupe>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $parcours->count()) }} gap-6 lg:py-3 {{ $parcours->count() <= 2 ? 'max-w-3xl mx-auto' : '' }}" data-reveal-groupe>
                 @foreach ($parcours as $p)
-                    <x-carte-parcours :parcours="$p" :inscription="$this->inscriptionsOuvertes" />
+                    <x-carte-parcours :parcours="$p" :inscription="$this->inscriptionsOuvertes" :vedette="$loop->count > 2 && $loop->index === intdiv($loop->count - 1, 2)" />
                 @endforeach
             </div>
         </section>
@@ -122,6 +122,8 @@
             @endif
         </div>
 
+
+        <x-page-facebook class="mt-8" />
 
         <div class="mt-10 flex flex-col items-center gap-3">
             <p class="text-sm font-medium text-gray-600">Partager le programme</p>

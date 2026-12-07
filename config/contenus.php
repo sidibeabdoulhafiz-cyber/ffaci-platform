@@ -4,7 +4,7 @@
  * Editable public texts ("Textes du site" in the admin).
  *
  * pages → sections → keys. Each key: [type, label, default].
- * Types: texte, texte_long (blank line = new paragraph), liste (one line per item),
+ * Types: oui_non (switch), texte, texte_long (blank line = new paragraph), liste (one line per item),
  *        chiffres (value + label), cartes (title + text), image, images (several photos).
  * Defaults are the texts the committee already wrote for the site.
  */
@@ -21,6 +21,11 @@ return [
             ],
             'Photos des éditions passées' => [
                 'accueil.photos' => ['images', "Photos (à droite du bandeau quand les inscriptions sont ouvertes, et en petit diaporama sur la page d'inscription). Glissez pour changer l'ordre.", []],
+            ],
+            'Bandeau défilant (sous le bandeau principal)' => [
+                'accueil.defilant_actif' => ['oui_non', 'Afficher le bandeau défilant', true],
+                'accueil.defilant' => ['liste', "Textes qui défilent, un par ligne (une phrase d'annonce, des mots clés…). Vide : les noms des parcours de l'édition.", []],
+                'accueil.defilant_etoiles' => ['oui_non', 'Mettre une étoile entre les textes', true],
             ],
             'Pendant une édition' => [
                 'accueil.chiffres_titre' => ['texte', 'Titre du bloc chiffres', "L'édition en un coup d'œil"],
@@ -60,6 +65,7 @@ return [
             ],
             'Qui sommes-nous' => [
                 'apropos.qui_titre' => ['texte', 'Titre', 'Des bénévoles des Forces de Défense et de Sécurité et de la société civile, unis pour le lien Armée-Nation.'],
+                'apropos.photos' => ['images', "Photos affichées en cercles à côté du texte (3 ou plus conseillées). Glissez pour changer l'ordre.", []],
                 'apropos.qui_texte' => ['texte_long', 'Texte', "Le Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire (COFFACI) est une organisation à but non lucratif, composée de bénévoles issus des Forces de Défense et de Sécurité ainsi que de la société civile. Il a été créé pour concevoir, organiser et promouvoir des initiatives contribuant au renforcement durable du lien Armée-Nation à travers le sport, la citoyenneté, la solidarité et l'engagement communautaire.\n\nConvaincu que la cohésion nationale constitue un levier essentiel de paix, de stabilité et de développement, le COFFACI œuvre à rapprocher les Forces Armées et les populations civiles autour d'activités fédératrices favorisant le dialogue, la confiance mutuelle et le vivre-ensemble.\n\nDans cette dynamique, le COFFACI organise depuis 2022 les Foulées des Forces Armées de Côte d'Ivoire, un événement sportif, civique et institutionnel devenu l'une des plus importantes manifestations de rapprochement civilo-militaire du pays. Chaque édition rassemble plusieurs milliers de participants issus des Forces de Défense et de Sécurité, des administrations publiques, du secteur privé, des organisations de la société civile et de la population ivoirienne.\n\nAu fil des éditions, les Foulées se sont imposées comme un symbole de cohésion, de fraternité, de patriotisme et de solidarité nationale, conduisant à la mise en place d'une structure permanente capable d'assurer leur organisation, leur professionnalisation et leur pérennité."],
                 'apropos.chiffres' => ['chiffres', 'Faits marquants', [
                     ['valeur' => '2022', 'libelle' => 'Année de création'],
@@ -110,8 +116,26 @@ return [
                 'programme.etapes' => ['cartes', 'Étapes', [
                     ['titre' => 'Je m\'inscris en ligne', 'texte' => 'Le formulaire prend moins d\'une minute. Vous recevez aussitôt votre numéro d\'inscription.'],
                     ['titre' => 'Je garde mon reçu', 'texte' => 'Votre reçu vous est envoyé par e-mail si vous en indiquez un. Conservez votre numéro.'],
-                    ['titre' => 'Je retire mon dossard', 'texte' => 'Les dates et lieux de retrait sont communiqués sur le groupe WhatsApp et dans les actualités.'],
+                    ['titre' => 'Je retire ma languette', 'texte' => 'Les dates et lieux de retrait sont annoncés sur notre page Facebook et dans les actualités.'],
                     ['titre' => 'Je prends le départ', 'texte' => 'Rendez-vous le jour J, à l\'heure indiquée, pour vivre ensemble un moment fort du lien Armée-Nation.'],
+                ]],
+            ],
+        ],
+    ],
+
+    'contact' => [
+        'libelle' => 'Contact',
+        'sections' => [
+            'Page contact' => [
+                'contact.titre' => ['texte', 'Titre', 'Contactez-nous'],
+                'contact.intro' => ['texte_long', 'Texte', "Une question sur les inscriptions, un partenariat, une demande de la presse ? Écrivez-nous, nous vous répondons par e-mail."],
+                'contact.sujets' => ['liste', 'Sujets proposés dans la liste', [
+                    'Inscription et participation',
+                    'Retrait des languettes',
+                    'Partenariat et sponsoring',
+                    'Presse et médias',
+                    'Bénévolat',
+                    'Autre demande',
                 ]],
             ],
         ],

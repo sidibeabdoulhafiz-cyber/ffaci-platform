@@ -37,3 +37,164 @@ document.addEventListener('livewire:init', () => {
         succeed(() => requestAnimationFrame(initialiserReveal));
     });
 });
+
+// Registration form: CNI scan (reading happens on the phone) and progress bar.
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('scanCni', () => ({
+        etat: 'attente', // attente | lecture | termine | erreur
+        part: 0,
+        message: '',
+        apercu: null,
+        trouves: 0,
+
+        async choisir(evenement) {
+            const fichier = evenement.target.files?.[0]
+            evenement.target.value = ''
+            if (!fichier) return
+            if (!fichier.type.startsWith('image/')) {
+                this.etat = 'erreur'
+                this.message = 'Choisissez une photo de la carte (JPG ou PNG).'
+                return
+            }
+            if (this.apercu) URL.revokeObjectURL(this.apercu)
+            this.apercu = URL.createObjectURL(fichier)
+            this.etat = 'lecture'
+            this.part = 0
+            try {
+                const { lireCni } = await import('./cni/lecture.js')
+                const r = await lireCni(fichier, (part, message) => { this.part = part; this.message = message })
+                this.trouves = r.trouves
+                if (r.trouves === 0) {
+                    this.etat = 'erreur'
+                    this.message = 'Aucune information lisible. Reprenez la photo bien à plat, sans reflet, la carte remplissant l\'image.'
+                    return
+                }
+                await this.$wire.remplirDepuisScan(r)
+                this.etat = 'termine'
+            } catch (e) {
+                console.error(e)
+                this.etat = 'erreur'
+                this.message = 'La lecture n\'a pas abouti. Réessayez avec une photo plus nette, ou remplissez le formulaire.'
+            }
+        },
+    }))
+
+    // Share of the required fields already filled, computed in the browser (no server round trip).
+    window.Alpine.data('progressionInscription', () => ({
+        faits: 0,
+        total: 1,
+        remplis: [],
+        init() {
+            this.calculer()
+            this.$el.addEventListener('input', () => this.calculer())
+            this.$el.addEventListener('change', () => this.calculer())
+            window.Livewire?.hook('commit', ({ succeed }) => succeed(() => this.$nextTick(() => this.calculer())))
+        },
+        calculer() {
+            const champs = [...this.$el.querySelectorAll('[data-requis]')]
+            const noms = [...new Set(champs.map((c) => c.dataset.requis))]
+            this.total = noms.length || 1
+            this.remplis = noms.filter((n) => champs.some((c) => c.dataset.requis === n && (
+                c.type === 'checkbox' || c.type === 'radio' ? c.checked : String(c.value).trim() !== ''
+            )))
+            this.faits = this.remplis.length
+        },
+        /** True when every listed field is filled (drives the step markers). */
+        fait(...noms) { return noms.every((n) => this.remplis.includes(n)) },
+        get pourcentage() { return Math.round((this.faits / this.total) * 100) },
+    }))
+})
+
+// Installable app: the service worker gives offline pages and receives notifications.
+if ('serviceWorker' in navigator && !location.pathname.startsWith('/admin')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+}
+
+// Browser notifications for visitors (news, registration opening…).
+const base64EnOctets = (b64) => {
+    const brut = atob((b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'))
+    return Uint8Array.from(brut, (c) => c.charCodeAt(0))
+}
+
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('notificationsNavigateur', (cle) => ({
+        // indisponible | iphone | proposer | actif | refuse
+        etat: 'indisponible',
+        occupe: false,
+        visible: false,
+
+        async init() {
+            const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent)
+            const installe = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone
+            if (!cle) return
+            if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+                // On iPhone, notifications only work once the site is on the home screen.
+                if (iphone && !installe) this.etat = 'iphone'
+                return
+            }
+            if (Notification.permission === 'denied') { this.etat = 'refuse'; return }
+            const enregistrement = await navigator.serviceWorker.ready
+            const abonnement = await enregistrement.pushManager.getSubscription()
+            this.etat = abonnement && Notification.permission === 'granted' ? 'actif' : 'proposer'
+        },
+
+        /** The small invitation: from the 2nd page seen, after a few seconds, not again for 30 days if closed. */
+        inviter() {
+            const vues = Number(localStorage.getItem('pages-vues') || 0) + 1
+            localStorage.setItem('pages-vues', vues)
+            const ferme = Number(localStorage.getItem('notifications-plus-tard') || 0)
+            if (vues < 2 || Date.now() - ferme < 30 * 864e5) return
+            setTimeout(() => { if (this.etat === 'proposer' || this.etat === 'iphone') this.visible = true }, 8000)
+        },
+
+        plusTard() {
+            localStorage.setItem('notifications-plus-tard', Date.now())
+            this.visible = false
+        },
+
+        async activer() {
+            this.occupe = true
+            try {
+                const permission = await Notification.requestPermission()
+                if (permission !== 'granted') { this.etat = permission === 'denied' ? 'refuse' : 'proposer'; return }
+                const enregistrement = await navigator.serviceWorker.ready
+                const abonnement = (await enregistrement.pushManager.getSubscription())
+                    || await enregistrement.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64EnOctets(cle) })
+                await this.envoyer('POST', abonnement.toJSON())
+                this.etat = 'actif'
+                setTimeout(() => { this.visible = false }, 2500)
+            } catch (e) {
+                console.error(e)
+            } finally {
+                this.occupe = false
+            }
+        },
+
+        async desactiver() {
+            this.occupe = true
+            try {
+                const enregistrement = await navigator.serviceWorker.ready
+                const abonnement = await enregistrement.pushManager.getSubscription()
+                if (abonnement) {
+                    await this.envoyer('DELETE', { endpoint: abonnement.endpoint })
+                    await abonnement.unsubscribe()
+                }
+                this.etat = 'proposer'
+            } finally {
+                this.occupe = false
+            }
+        },
+
+        envoyer(methode, corps) {
+            return fetch('/notifications/abonnement', {
+                method: methode,
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                body: JSON.stringify(corps),
+            }).then((r) => { if (!r.ok) throw new Error('abonnement ' + r.status) })
+        },
+    }))
+})

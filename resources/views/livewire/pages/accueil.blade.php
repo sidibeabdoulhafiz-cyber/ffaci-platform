@@ -75,34 +75,11 @@
                             @endisset
                         </div>
                     @endif
-                    @if ($this->parcours->isNotEmpty())
-                        <div class="absolute -bottom-5 -left-3 md:-left-6 flex items-center gap-3 rounded-2xl bg-white shadow-lg px-4 py-3">
-                            <span class="flex w-10 h-10 items-center justify-center rounded-full bg-accent text-encre font-display font-extrabold">{{ $this->parcours->count() }}</span>
-                            <span class="text-sm font-semibold text-encre leading-tight">parcours<br><span class="font-normal text-gray-600">au choix</span></span>
-                        </div>
-                    @endif
                 </div>
             @endif
         </div>
     </section>
 
-    {{-- Bandeau défilant des parcours --}}
-    @if ($this->parcours->isNotEmpty())
-        <div class="bg-primaire-fonce text-white overflow-hidden py-4 select-none" aria-hidden="true">
-            <div class="defilement flex w-max">
-                @for ($copie = 0; $copie < 2; $copie++)
-                    <div class="flex shrink-0 items-center">
-                        @for ($r = 0; $r < 3; $r++)
-                            @foreach ($this->parcours as $p)
-                                <span class="px-6 font-display font-bold text-lg md:text-2xl whitespace-nowrap">{{ $p->nom }}</span>
-                                <span class="text-accent text-xl">✳</span>
-                            @endforeach
-                        @endfor
-                    </div>
-                @endfor
-            </div>
-        </div>
-    @endif
     @else
     {{-- ============================================ --}}
     {{-- Carrousel : la 1re diapositive est le bandeau --}}
@@ -185,9 +162,16 @@
                                 Voir le programme
                             </a>
                         @else
-                            <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
-                                Être prévenu de l'ouverture
-                            </a>
+                            @if ($this->parametre->facebook)
+                                <a href="{{ $this->parametre->facebook }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-[#1877F2] text-white font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:shadow-xl">
+                                    <x-icone-reseau nom="facebook" class="w-5 h-5" />
+                                    Suivre l'actualité sur Facebook
+                                </a>
+                            @else
+                                <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
+                                    Être prévenu de l'ouverture
+                                </a>
+                            @endif
                             <a href="{{ route('programme') }}" class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-full border border-white/40 hover:bg-white/10 transition">
                                 Voir le programme
                             </a>
@@ -251,6 +235,32 @@
     </section>
     @endif
 
+    {{-- Bandeau défilant : textes libres de l'admin, sinon les parcours (inscriptions ouvertes) --}}
+    @php
+        $defilant = Contenu::liste('accueil.defilant')
+            ?: ($this->inscriptionsOuvertes ? $this->parcours->pluck('nom')->all() : []);
+    @endphp
+    @if (Contenu::valeur('accueil.defilant_actif') && $defilant)
+        <div class="bg-primaire-fonce text-white overflow-hidden py-4 select-none" aria-hidden="true">
+            <div class="defilement flex w-max">
+                @for ($copie = 0; $copie < 2; $copie++)
+                    <div class="flex shrink-0 items-center">
+                        @for ($r = 0; $r < max(1, (int) ceil(6 / count($defilant))); $r++)
+                            @foreach ($defilant as $texte)
+                                <span class="px-6 font-display font-bold text-lg md:text-2xl whitespace-nowrap">{{ $texte }}</span>
+                                @if (Contenu::valeur('accueil.defilant_etoiles'))
+                                    <span class="text-accent text-xl">✳</span>
+                                @else
+                                    <span class="px-4"></span>
+                                @endif
+                            @endforeach
+                        @endfor
+                    </div>
+                @endfor
+            </div>
+        </div>
+    @endif
+
     @if ($edition)
         {{-- Chiffres de l'édition --}}
         <section class="bg-white py-20">
@@ -278,9 +288,9 @@
             <section class="bg-papier border-y border-gray-200 py-20">
                 <div class="max-w-6xl mx-auto px-4">
                     <x-titre-section surtitre="Parcours" :titre="Contenu::texte('accueil.parcours_titre')" />
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $this->parcours->count()) }} gap-5" data-reveal-groupe>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $this->parcours->count()) }} gap-6 lg:py-3 {{ $this->parcours->count() <= 2 ? 'max-w-3xl mx-auto' : '' }}" data-reveal-groupe>
                         @foreach ($this->parcours as $parcours)
-                            <x-carte-parcours :parcours="$parcours" :inscription="$this->inscriptionsOuvertes" />
+                            <x-carte-parcours :parcours="$parcours" :inscription="$this->inscriptionsOuvertes" :vedette="$loop->count > 2 && $loop->index === intdiv($loop->count - 1, 2)" />
                         @endforeach
                     </div>
                     <p class="text-center mt-8">
@@ -402,9 +412,9 @@
             <section class="bg-white py-20">
                 <div class="max-w-6xl mx-auto px-4">
                     <x-titre-section surtitre="Parcours" :titre="Contenu::texte('accueil.parcours_titre')" />
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $modeles->count()) }} gap-5" data-reveal-groupe>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $modeles->count()) }} gap-6 lg:py-3 {{ $modeles->count() <= 2 ? 'max-w-3xl mx-auto' : '' }}" data-reveal-groupe>
                         @foreach ($modeles as $modele)
-                            <x-carte-parcours :parcours="$modele" />
+                            <x-carte-parcours :parcours="$modele" :vedette="$loop->count > 2 && $loop->index === intdiv($loop->count - 1, 2)" />
                         @endforeach
                     </div>
                 </div>
@@ -463,6 +473,14 @@
             @endif
         </div>
     </section>
+
+    @if ($this->parametre->facebook)
+        <section class="bg-papier py-14 border-t border-gray-200">
+            <div class="max-w-2xl mx-auto px-4" data-reveal>
+                <x-page-facebook />
+            </div>
+        </section>
+    @endif
 
     {{-- Slogan --}}
     @php $morceaux = array_map('trim', explode(',', Contenu::texte('coffaci.slogan'))); @endphp

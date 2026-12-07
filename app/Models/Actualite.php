@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use App\Enums\StatutActualite;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Actualite extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Actualité';
+
     protected $fillable = [
         'user_id', 'titre', 'slug', 'image',
         'resume', 'contenu', 'statut', 'published_at',

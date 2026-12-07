@@ -13,12 +13,15 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
-    'ocr_cni' => [
-        'url' => env('OCR_CNI_SERVICE_URL', 'http://127.0.0.1:8001'),
-    ],
-    
     // Newsletter contact list (double opt-in is handled by the site itself;
     // confirmed subscribers are pushed to this list). Leave empty to disable sync.
+    // Browser notifications (keys from `php artisan notifications:cles`).
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT'),
+    ],
+
     'brevo' => [
         'key' => env('BREVO_API_KEY'),
         'list_id' => env('BREVO_LIST_ID'),

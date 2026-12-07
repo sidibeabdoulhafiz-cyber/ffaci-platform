@@ -32,6 +32,12 @@ class GalerieTest extends TestCase
         $galerie = $this->galerie('Ligne de départ');
 
         $this->get('/galerie/ligne-de-depart')->assertOk()->assertSee('Ligne de départ');
+        // An album without photos is not listed yet.
+        $this->get('/galerie')->assertDontSee('/galerie/ligne-de-depart', false);
+
+        \Illuminate\Support\Facades\DB::table('photos')->insert([
+            'galerie_id' => $galerie->id, 'image' => 'galeries/a.jpg', 'ordre' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
         $this->get('/galerie')->assertSee('/galerie/ligne-de-depart', false);
     }
 

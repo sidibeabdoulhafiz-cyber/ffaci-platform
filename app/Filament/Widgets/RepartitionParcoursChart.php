@@ -8,7 +8,9 @@ use Filament\Widgets\ChartWidget;
 
 class RepartitionParcoursChart extends ChartWidget
 {
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 1];
+
+    protected ?string $pollingInterval = '30s';
 
     protected ?string $heading = 'Répartition par parcours';
 

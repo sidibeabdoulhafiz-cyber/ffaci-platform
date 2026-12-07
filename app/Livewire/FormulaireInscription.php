@@ -5,24 +5,20 @@ namespace App\Livewire;
 use App\Enums\Sexe;
 use App\Models\Edition;
 use App\Models\Parcours;
+use App\Models\ParcoursModele;
 use App\Models\Participant;
 use App\Models\Pays;
-use App\Services\OcrCniService;
+use App\Support\Seo;
+use App\Support\Telephone;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
-use App\Support\Seo;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.site')]
 class FormulaireInscription extends Component
 {
-    use WithFileUploads;
-
-    // --- Champs existants (inchangés) ---
     public string $nom = '';
     public string $prenom = '';
     public ?string $numero_cni = null;
@@ -38,11 +34,7 @@ class FormulaireInscription extends Component
     public bool $inscriptionReussie = false;
     public ?string $numeroInscription = null;
 
-    // --- Nouveau : module scan CNI ---
-    public string $modeInscription = 'classique'; // 'classique' | 'rapide'
-    public $photoCni = null;
-    public bool $analyseEnCours = false;
-    public ?string $erreurScan = null;
+    // Set when the browser filled the form from a CNI photo.
     public bool $champsPreRemplis = false;
 
     #[Computed]
@@ -77,7 +69,44 @@ class FormulaireInscription extends Component
     #[Computed]
     public function paysListe()
     {
-        return Pays::orderBy('nom')->get();
+        // Côte d'Ivoire first: most runners are Ivorian.
+        return Pays::orderByRaw("code_iso = 'CI' desc")->orderBy('nom')->get();
+    }
+
+    public function mount(): void
+    {
+        $this->pays_id ??= Pays::where('code_iso', 'CI')->value('id');
+    }
+
+    #[Computed]
+    public function paysChoisi(): ?Pays
+    {
+        return $this->paysListe->firstWhere('id', $this->pays_id);
+    }
+
+    /** International form of the typed number, or null if it is not valid for the chosen country. */
+    private function whatsappInternational(): ?string
+    {
+        return Telephone::normaliser($this->whatsapp, $this->paysChoisi?->code_iso, $this->paysChoisi?->indicatif_telephone);
+    }
+
+    /** Checked as soon as the visitor leaves the field. */
+    public function updatedWhatsapp(): void
+    {
+        $this->validateOnly('whatsapp');
+    }
+
+    public function updatedEmail(): void
+    {
+        $this->email = filled($this->email) ? mb_strtolower(trim($this->email)) : null;
+        $this->validateOnly('email');
+    }
+
+    public function updatedPaysId(): void
+    {
+        if (filled($this->whatsapp)) {
+            $this->validateOnly('whatsapp');
+        }
     }
 
     #[Computed]
@@ -96,61 +125,55 @@ class FormulaireInscription extends Component
         return Carbon::parse($this->date_naissance)->age;
     }
 
-    public function choisirMode(string $mode): void
-    {
-        $this->modeInscription = $mode;
-        $this->erreurScan = null;
-    }
-
     /**
-     * Déclenché quand l'utilisateur upload/prend une photo de sa CNI.
+     * Receives what the browser read on the CNI photo (the photo itself never
+     * reaches the server). Every value is checked again here.
      */
-    public function analyserCni(): void
+    public function remplirDepuisScan(array $donnees): void
     {
-        $this->validate([
-            'photoCni' => ['required', 'image', 'max:8192'],
-        ], [
-            'photoCni.required' => 'Merci de sélectionner une photo de votre CNI.',
-            'photoCni.image' => 'Le fichier doit être une image.',
-            'photoCni.max' => 'L\'image ne doit pas dépasser 8 Mo.',
-        ]);
+        $nom = static fn ($v) => is_string($v) && preg_match("/^[\p{L}' -]{2,80}$/u", trim($v)) ? trim($v) : null;
 
-        $this->analyseEnCours = true;
-        $this->erreurScan = null;
+        $this->nom = $nom($donnees['nom'] ?? null) ?? $this->nom;
+        $this->prenom = $nom($donnees['prenom'] ?? null) ?? $this->prenom;
 
-        $resultat = app(OcrCniService::class)->analyser($this->photoCni);
-            // dd($resultat);
-
-        $this->analyseEnCours = false;
-
-        if (! $resultat['success']) {
-            $this->erreurScan = match ($resultat['error']) {
-                'image_illisible' => 'Impossible de lire cette image. Vérifiez qu\'elle est nette et bien éclairée, puis réessayez.',
-                'informations_incompletes' => 'Certaines informations n\'ont pas pu être détectées. Vérifiez la photo ou complétez manuellement ci-dessous.',
-                'echec_analyse' => 'L\'analyse a échoué. Réessayez avec une autre photo ou continuez en inscription classique.',
-                default => 'Une erreur est survenue lors de l\'analyse.',
-            };
-
-            if (! empty($resultat['data'])) {
-                $this->preRemplirDepuisOcr($resultat['data']);
-            }
-            return;
+        $date = $donnees['date_naissance'] ?? null;
+        if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) && $date < now()->toDateString()) {
+            $this->date_naissance = $date;
         }
 
-        $this->preRemplirDepuisOcr($resultat['data']);
-        $this->champsPreRemplis = true;
-        $this->modeInscription = 'classique';
-    }
+        if (in_array($donnees['sexe'] ?? null, array_map(fn ($c) => $c->value, Sexe::cases()), true)) {
+            $this->sexe = $donnees['sexe'];
+        }
 
-    private function preRemplirDepuisOcr(array $donnees): void
-    {
-        $this->nom = $donnees['nom'] ?? $this->nom;
-        $this->prenom = $donnees['prenom'] ?? $this->prenom;
-        $this->date_naissance = $donnees['date_naissance'] ?? $this->date_naissance;
-        $this->sexe = $donnees['sexe'] ?? $this->sexe;
-         $this->numero_cni = $donnees['numero_cni'] ?? $this->numero_cni;
+        $cni = strtoupper((string) ($donnees['numero_cni'] ?? ''));
+        if (preg_match('/^C(I\d{9}|\d{10})$/', $cni)) {
+            $this->numero_cni = $cni;
+        }
 
         $this->appliquerParcoursAutomatique();
+        $this->champsPreRemplis = true;
+    }
+
+    /** True once the visitor picked a course: suggestions stop overriding it. */
+    public bool $parcoursChoisiALaMain = false;
+
+    public function updatedSexe(): void
+    {
+        if (! $this->parcoursChoisiALaMain) {
+            $this->appliquerParcoursAutomatique();
+        }
+    }
+
+    public function updatedDateNaissance(): void
+    {
+        if (! $this->parcoursChoisiALaMain) {
+            $this->appliquerParcoursAutomatique();
+        }
+    }
+
+    public function updatedParcoursId(): void
+    {
+        $this->parcoursChoisiALaMain = true;
     }
 
     /**
@@ -158,20 +181,23 @@ class FormulaireInscription extends Component
      */
     private function appliquerParcoursAutomatique(): void
     {
-        if (! $this->sexe || ! $this->date_naissance || ! $this->edition) {
+        // A woman's course is known from the sex alone; a man's needs the age.
+        if (! $this->edition || ! $this->sexe || ($this->sexe === 'homme' && ! $this->date_naissance)) {
             return;
         }
 
         $age = $this->age;
 
-        $motCle = match (true) {
-            $this->sexe === 'femme' => '5',
-            $this->sexe === 'homme' && $age !== null && $age < 18 => '5',
-            default => '15',
+        $km = match (true) {
+            $this->sexe === 'femme' => 5,
+            $age !== null && $age < 18 => 5,
+            default => 15,
         };
 
+        // Exact distance match ("5" must not pick the 15 km).
         $parcours = $this->parcoursListe->first(
-            fn($p) => str_contains($p->distance ?? '', $motCle) || str_contains($p->nom, $motCle)
+            fn ($p) => ParcoursModele::kilometres($p->distance) == $km
+                || preg_match('/(?<!\d)'.$km.'\s?km/i', (string) $p->nom)
         );
 
         if ($parcours) {
@@ -184,21 +210,41 @@ class FormulaireInscription extends Component
         return [
             'nom' => ['required', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:100'],
-            'whatsapp' => ['required', 'regex:/^\+?[0-9]{8,15}$/'],
+            'whatsapp' => ['required', 'max:25', function (string $attribut, $valeur, \Closure $echec) {
+                $numero = $this->whatsappInternational();
+                if (! $numero) {
+                    $pays = $this->paysChoisi;
+                    $echec($pays && isset(Telephone::REGLES[$pays->code_iso])
+                        ? 'Ce numéro ne correspond pas à un numéro '.$pays->indicatif_telephone.' (ex. '.Telephone::exemple($pays->code_iso).').'
+                        : 'Le numéro WhatsApp n\'est pas valide.');
+
+                    return;
+                }
+                if ($this->edition && Participant::where('edition_id', $this->edition->id)->where('whatsapp', $numero)->exists()) {
+                    $echec('Ce numéro est déjà inscrit à cette édition. Une inscription par numéro.');
+                }
+            }],
             'sexe' => ['required', Rule::enum(Sexe::class)],
             'parcours_id' => [
                 'required',
                 Rule::exists('parcours', 'id')->where('edition_id', $this->edition?->id),
             ],
             'pays_id' => ['required', 'exists:pays,id'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['nullable', 'max:255', 'email:rfc,strict,filter', 'regex:/@[^@\s]+\.[a-z]{2,}$/i', function (string $attribut, $valeur, \Closure $echec) {
+                if ($this->edition && Participant::where('edition_id', $this->edition->id)
+                    ->whereRaw('LOWER(email) = ?', [mb_strtolower(trim((string) $valeur))])->exists()) {
+                    $echec('Cette adresse e-mail est déjà inscrite à cette édition.');
+                }
+            }],
             'date_naissance' => ['nullable', 'date', 'before:today'],
             'consentement' => ['accepted'],
         ];
     }
 
     protected array $messages = [
-        'whatsapp.regex' => 'Le numéro WhatsApp n\'est pas valide.',
+        'whatsapp.required' => 'Le numéro WhatsApp est obligatoire.',
+        'email.email' => 'Cette adresse e-mail n\'est pas valide.',
+        'email.regex' => 'Cette adresse e-mail n\'est pas valide.',
         'parcours_id.required' => 'Merci de choisir un parcours.',
         'pays_id.required' => 'La nationalité est obligatoire.',
         'consentement.accepted' => 'Merci de cocher cette case pour valider votre inscription.',
@@ -213,26 +259,16 @@ class FormulaireInscription extends Component
             return;
         }
 
-        $doublon = Participant::where('edition_id', $this->edition->id)
-            ->whereRaw('LOWER(TRIM(nom)) = ?', [mb_strtolower(trim($this->nom))])
-            ->whereRaw('LOWER(TRIM(prenom)) = ?', [mb_strtolower(trim($this->prenom))])
-            ->where('whatsapp', trim($this->whatsapp))
-            ->exists();
-
-        if ($doublon) {
-            $this->addError('whatsapp', 'Vous êtes déjà inscrit(e) à cette édition avec ces informations.');
-            return;
-        }
-
+        // Number and e-mail duplicates are refused by the rules above.
         $participant = Participant::create([
             'edition_id' => $this->edition->id,
             'parcours_id' => $this->parcours_id,
             'pays_id' => $this->pays_id,
             'nom' => trim($this->nom),
             'prenom' => trim($this->prenom),
-            'whatsapp' => trim($this->whatsapp),
+            'whatsapp' => $this->whatsappInternational(),
             'sexe' => $this->sexe,
-            'email' => $this->email,
+            'email' => filled($this->email) ? mb_strtolower(trim($this->email)) : null,
             'date_naissance' => $this->date_naissance,
             'consentement_at' => now(),
             'accepte_communications' => $this->accepte_communications,

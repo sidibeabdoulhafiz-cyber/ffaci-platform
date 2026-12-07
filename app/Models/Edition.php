@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use App\Enums\StatutEdition;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,10 @@ use App\Models\Parcours;
 
 class Edition extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Édition';
+
     protected $fillable = [
     'annee',
     'nom',

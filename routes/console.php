@@ -2,6 +2,8 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+use Minishlink\WebPush\VAPID;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -12,3 +14,14 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Schedule::command('queue:work --stop-when-empty --max-time=55 --tries=3')
     ->everyMinute()
     ->withoutOverlapping();
+
+// Keep the dashboard activity feed short.
+Schedule::call(fn () => \App\Models\Activite::where('created_at', '<', now()->subDays(90))->delete())->daily();
+
+// Browser notifications: prints the keys to copy into .env (once, before going live).
+Artisan::command('notifications:cles', function () {
+    $cles = VAPID::createVapidKeys();
+    $this->line('VAPID_PUBLIC_KEY='.$cles['publicKey']);
+    $this->line('VAPID_PRIVATE_KEY='.$cles['privateKey']);
+    $this->comment('Copiez ces deux lignes dans .env, puis lancez php artisan config:clear.');
+})->purpose('Generate the keys used to send browser notifications');

@@ -57,7 +57,7 @@ return new class extends Migration
         DB::table('parcours_modeles')->insert([
             [
                 'nom' => 'Marche découverte', 'distance' => '3', 'ordre' => 1,
-                'public_vise' => 'Ouvert à tous, à son rythme : familles, débutants, seniors.',
+                'public_vise' => 'Femmes, aînés et même les enfants : chacun à son rythme.',
                 'description' => "Le parcours convivial pour vivre l'ambiance des Foulées sans se soucier du chrono. Venez marcher en famille, entre collègues ou entre amis et partager ensemble un moment fort du lien Armée-Nation.",
             ],
             [

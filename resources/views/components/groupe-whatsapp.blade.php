@@ -7,7 +7,7 @@
         </span>
         <span class="flex-1">
             <span class="block font-display font-semibold text-encre">Rejoindre le groupe WhatsApp d'information</span>
-            <span class="block text-sm text-gray-600">Dates, parcours, retrait des dossards : toutes les annonces en direct.</span>
+            <span class="block text-sm text-gray-600">Dates, parcours, retrait des languettes : toutes les annonces en direct.</span>
         </span>
         <svg class="w-5 h-5 text-gray-400 transition group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
     </a>

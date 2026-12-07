@@ -27,7 +27,12 @@
 <html lang="fr" data-theme="{{ $theme }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icones/apple-touch-icon.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ $parametre->nom_plateforme }}">
     <title>{{ $seoTitre }}</title>
     @if ($seoDescription)
         <meta name="description" content="{{ $seoDescription }}">
@@ -155,6 +160,8 @@
                         @endforeach
                     </ul>
                 @endif
+
+                <x-notifications-navigateur mode="pied" class="mt-6" />
             </div>
 
             {{-- Navigation --}}
@@ -202,6 +209,12 @@
             </div>
         </div>
     </footer>
+
+    <x-bouton-admin />
+    @unless (request()->routeIs('inscription', 'pwa.hors-ligne'))
+        {{-- Not on the registration form: nothing must distract from it. --}}
+        <x-notifications-navigateur />
+    @endunless
 
     @fluxScripts
 </body>

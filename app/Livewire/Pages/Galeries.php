@@ -4,41 +4,53 @@ namespace App\Livewire\Pages;
 
 use App\Models\Edition;
 use App\Models\Galerie;
-use Livewire\Attributes\Layout;
 use App\Support\Seo;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('components.layouts.site')]
 class Galeries extends Component
 {
-    public int $limite = 3;
+    public const PAR_PAGE = 9;
+
+    public int $limite = self::PAR_PAGE;
+
+    /** Filter by edition year (kept in the address so it can be shared). */
+    #[Url(as: 'annee', except: null)]
+    public ?int $annee = null;
 
     public function voirPlus(): void
     {
-        $this->limite += 3;
+        $this->limite += self::PAR_PAGE;
+    }
+
+    public function filtrer(?int $annee): void
+    {
+        $this->annee = $annee;
+        $this->limite = self::PAR_PAGE;
     }
 
     public function render()
     {
-        $editionCouranteId = Edition::where('est_courante', true)->value('id');
-
-        $total = Galerie::query()
+        $requete = Galerie::query()
             ->where('publie', true)
-            ->when($editionCouranteId, fn ($query) => $query->where('edition_id', '!=', $editionCouranteId))
-            ->count();
+            ->whereHas('photos')
+            ->when($this->annee, fn ($q) => $q->whereHas('edition', fn ($e) => $e->where('annee', $this->annee)));
 
-        $galeries = Galerie::query()
-            ->where('publie', true)
-            // ->when($editionCouranteId, fn ($query) => $query->where('edition_id', '!=', $editionCouranteId))
-            ->with('edition')
+        $total = (clone $requete)->count();
+
+        $galeries = $requete
+            ->with(['edition', 'photos' => fn ($q) => $q->limit(1)])
+            ->withCount('photos')
             ->latest()
             ->take($this->limite)
             ->get();
 
-        return view('livewire.pages.galeries', [
-            'galeries' => $galeries,
-            'total' => $total,
-        ])->layoutData([
+        $annees = Edition::whereHas('galeries', fn ($q) => $q->where('publie', true))
+            ->orderByDesc('annee')->pluck('annee')->unique()->values();
+
+        return view('livewire.pages.galeries', compact('galeries', 'total', 'annees'))->layoutData([
             'seo' => Seo::page('galerie', 'Galerie photos', ['Galerie' => Seo::route('galerie')]),
         ]);
     }

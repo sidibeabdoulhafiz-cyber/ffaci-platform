@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use App\Enums\Sexe;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Participant extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Inscription';
+
     protected $fillable = [
     'edition_id',
     'parcours_id',
@@ -29,6 +34,7 @@ class Participant extends Model
         'date_naissance' => 'date',
         'consentement_at' => 'datetime',
         'accepte_communications' => 'boolean',
+        'recu_envoye_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -66,5 +72,10 @@ class Participant extends Model
     public function corps(): BelongsTo
     {
         return $this->belongsTo(Corps::class, 'corps_id');
+    }
+
+    public function libelleJournal(): string
+    {
+        return trim($this->prenom.' '.$this->nom);
     }
 }

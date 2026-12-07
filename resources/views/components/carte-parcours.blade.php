@@ -1,24 +1,45 @@
-@props(['parcours', 'inscription' => false])
+@props(['parcours', 'inscription' => false, 'vedette' => false])
 
-{{-- One course: distance badge, name, who it is for, description. Works with Parcours and ParcoursModele. --}}
-<article {{ $attributes->class('group relative flex flex-col bg-white rounded-2xl border border-gray-200 p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1') }} data-reveal>
-    <p class="font-display font-extrabold text-4xl text-primaire leading-none">{{ $parcours->distanceAffichee() }}</p>
-    <h3 class="mt-3 font-display font-bold text-lg text-encre">{{ $parcours->nom }}</h3>
+{{-- One course, laid out like a pricing card: name, the distance as the big figure,
+     who it is for, then a short description and the button.
+     "vedette" = highlighted card (solid colour). Works with Parcours and ParcoursModele. --}}
+@php
+    $km = \App\Models\ParcoursModele::kilometres($parcours->distance);
+    $enKm = $km !== null && is_numeric(str_replace(',', '.', trim((string) $parcours->distance)));
+@endphp
+<article {{ $attributes->class([
+    'relative flex flex-col rounded-[1.75rem] p-7 transition duration-300 motion-safe:hover:-translate-y-1',
+    'bg-primaire text-white shadow-2xl shadow-primaire/30 lg:-my-3 lg:py-10' => $vedette,
+    'bg-white text-encre ring-1 ring-gray-200 shadow-sm hover:shadow-xl' => ! $vedette,
+]) }} data-reveal>
+    <h3 @class(['font-display font-bold text-lg', 'text-white/90' => $vedette, 'text-gray-700' => ! $vedette])>{{ $parcours->nom }}</h3>
+
+    <p class="mt-5 flex items-baseline gap-1.5 font-display font-extrabold tracking-tight leading-none">
+        @if ($enKm)
+            <span class="text-6xl">{{ $km }}</span>
+            <span @class(['text-2xl', 'text-white/70' => $vedette, 'text-gray-400' => ! $vedette])>km</span>
+        @else
+            <span class="text-4xl">{{ $parcours->distanceAffichee() }}</span>
+        @endif
+    </p>
 
     @if ($public = $parcours->publicAffiche())
-        <p class="mt-3 inline-flex items-start gap-2 text-sm font-semibold text-primaire bg-primaire/5 rounded-lg px-3 py-2">
-            <svg class="w-4 h-4 mt-0.5 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 0 1 5.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 0 1 9.2 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
-            <span><span class="sr-only">Pour qui : </span>{{ $public }}</span>
+        <p @class(['mt-5 rounded-2xl px-4 py-3 text-sm font-semibold leading-snug', 'bg-white/15 text-white' => $vedette, 'bg-papier text-primaire' => ! $vedette])>
+            {{ $public }}
         </p>
     @endif
 
     @if ($description = $parcours->descriptionAffichee())
-        <p class="mt-3 text-sm text-gray-600 leading-6 flex-1">{{ $description }}</p>
+        <p @class(['mt-5 text-sm leading-6 flex-1', 'text-white/85' => $vedette, 'text-gray-600' => ! $vedette])>{{ $description }}</p>
+    @else
+        <div class="flex-1"></div>
     @endif
 
     @if ($inscription)
-        <a href="{{ route('inscription') }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-primaire transition">
-            Je m'inscris à ce parcours <span aria-hidden="true">→</span>
-        </a>
+        <a href="{{ route('inscription') }}" @class([
+            'mt-7 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-bold transition',
+            'bg-white text-primaire hover:bg-accent hover:text-encre' => $vedette,
+            'bg-encre text-white hover:bg-primaire' => ! $vedette,
+        ])>Je m'inscris</a>
     @endif
 </article>

@@ -57,8 +57,10 @@ class AdminPanelProvider extends PanelProvider
                 // FilamentInfoWidget::class,
                 //
                 InscriptionsOverview::class,
-                RepartitionParcoursChart::class,
                 EvolutionInscriptionsChart::class,
+                RepartitionParcoursChart::class,
+                \App\Filament\Widgets\DernieresInscriptions::class,
+                \App\Filament\Widgets\JournalActivite::class,
             ])
             
             ->middleware([

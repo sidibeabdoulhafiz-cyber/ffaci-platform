@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AbonnementPushController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RecuController;
 use App\Http\Controllers\SeoController;
 use App\Livewire\FormulaireInscription;
@@ -47,6 +49,14 @@ Route::get('/communication/desinscription', [NewsletterController::class, 'desin
 // Registration receipt (signed link sent by e-mail / WhatsApp).
 Route::get('/inscription/recu/{participant:numero_inscription}', RecuController::class)
     ->middleware('signed')->name('inscription.recu');
+
+// Installable app and browser notifications.
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/hors-ligne', [PwaController::class, 'horsLigne'])->name('pwa.hors-ligne');
+Route::post('/notifications/abonnement', [AbonnementPushController::class, 'enregistrer'])
+    ->middleware('throttle:10,1')->name('push.abonner');
+Route::delete('/notifications/abonnement', [AbonnementPushController::class, 'supprimer'])
+    ->middleware('throttle:10,1')->name('push.desabonner');
 
 Route::get('/{page}', LegalController::class)
     ->whereIn('page', ['mentions-legales', 'confidentialite', 'cookies'])

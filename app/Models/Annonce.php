@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use App\Jobs\EnvoyerAnnonceWhatsApp;
 use App\Mail\AnnonceMail;
 use App\Services\WhatsAppService;
@@ -13,6 +14,10 @@ use Illuminate\Support\Str;
 
 class Annonce extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Annonce';
+
     protected $fillable = [
         'sujet', 'message', 'cible_participants', 'cible_abonnes',
         'envoyer_whatsapp', 'nombre_destinataires', 'nombre_whatsapp', 'envoyee_at', 'user_id',

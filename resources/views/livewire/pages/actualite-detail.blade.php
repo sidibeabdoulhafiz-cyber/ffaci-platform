@@ -34,6 +34,7 @@
             <x-partage class="mt-3" :url="route('actualites.show', $actualite->slug)" :titre="$actualite->titre" />
         </div>
 
+        <x-page-facebook class="mt-6" />
         <x-suivez-nous class="mt-6" />
     </article>
 

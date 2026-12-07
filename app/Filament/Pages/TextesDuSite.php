@@ -8,6 +8,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -15,6 +16,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Attributes\Url;
 
 /**
  * Every public text and image of the fixed pages, editable in one place.
@@ -37,6 +39,10 @@ class TextesDuSite extends Page
     protected string $view = 'filament.pages.parametres-site';
 
     public ?array $data = [];
+
+    /** Page opened first, e.g. ?ecran=accueil from the "Modifier cette page" button. */
+    #[Url]
+    public ?string $ecran = null;
 
     private static function champ(string $cle): string
     {
@@ -72,10 +78,13 @@ class TextesDuSite extends Page
             }
             $onglets[] = Tab::make($page['libelle'])->schema($sections);
         }
+        $actif = array_search($this->ecran, array_keys(config('contenus')), true);
 
         return $schema
             ->components([
-                Tabs::make('pages')->tabs($onglets)->persistTabInQueryString(),
+                Tabs::make('pages')->tabs($onglets)
+                    ->activeTab($actif === false ? 1 : $actif + 1)
+                    ->persistTabInQueryString(),
             ])
             ->statePath('data');
     }
@@ -86,6 +95,7 @@ class TextesDuSite extends Page
         $nom = self::champ($cle);
 
         return match ($type) {
+            'oui_non' => Toggle::make($nom)->label($libelle),
             'texte' => TextInput::make($nom)->label($libelle)->maxLength(300),
             'texte_long' => Textarea::make($nom)->label($libelle)->rows(5)
                 ->helperText('Laissez une ligne vide pour commencer un nouveau paragraphe.'),
@@ -122,6 +132,7 @@ class TextesDuSite extends Page
             $valeur = match ($type) {
                 'liste' => array_values(array_filter(array_map(fn ($l) => trim($l['texte'] ?? ''), (array) $valeur))),
                 'chiffres', 'cartes', 'images' => array_values(array_filter((array) $valeur)),
+                'oui_non' => (bool) $valeur,
                 default => is_string($valeur) ? trim($valeur) : $valeur,
             };
 

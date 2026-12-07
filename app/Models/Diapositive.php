@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 class Diapositive extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Diapositive';
+
     public const AFFICHAGES = [
         'toujours' => 'Toujours',
         'evenement' => "Pendant l'événement uniquement",

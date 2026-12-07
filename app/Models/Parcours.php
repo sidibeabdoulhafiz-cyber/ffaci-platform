@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Parcours extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Parcours';
+
     protected $table = 'parcours';
 
     protected $fillable = ['edition_id', 'nom', 'distance', 'public_vise', 'description', 'actif', 'ordre'];

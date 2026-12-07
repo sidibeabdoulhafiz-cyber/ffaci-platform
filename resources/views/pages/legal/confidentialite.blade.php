@@ -15,7 +15,7 @@
 <h3>Inscription à la course</h3>
 <p>
     Nom, prénom, numéro WhatsApp, sexe, nationalité, parcours choisi et, si vous les indiquez, e-mail, date de naissance
-    et numéro de CNI. Ces données servent à enregistrer votre inscription, attribuer votre numéro et votre dossard,
+    et numéro de CNI. Ces données servent à enregistrer votre inscription, attribuer votre numéro et votre languette,
     vous envoyer votre reçu, organiser la course (sécurité, logistique, classements) et vous contacter au sujet de votre participation.
     Base : votre consentement, donné en cochant la case prévue à cet effet.
 </p>

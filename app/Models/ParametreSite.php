@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Journalise;
 use Illuminate\Database\Eloquent\Model;
 
 class ParametreSite extends Model
 {
+    use Journalise;
+
+    protected string $libelleJournal = 'Paramètres du site';
+
     protected $table = 'parametres_site';
 
     protected $fillable = [
@@ -54,5 +59,10 @@ class ParametreSite extends Model
             'nom_plateforme' => 'COFFACI',
             'whatsapp_groupe_url' => 'https://chat.whatsapp.com/D7rry2YUBNtL7DFMOkWlwh',
         ]));
+    }
+
+    public function libelleJournal(): string
+    {
+        return 'mis à jour';
     }
 }

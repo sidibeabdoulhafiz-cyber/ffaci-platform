@@ -27,8 +27,11 @@ class EnvoyerRecuInscription implements ShouldQueue
     {
         $p = $this->participant->loadMissing(['edition', 'parcours', 'pays']);
 
+        $envoye = false;
+
         if ($p->email && filter_var($p->email, FILTER_VALIDATE_EMAIL)) {
             Mail::to($p->email)->send(new RecuInscriptionMail($p));
+            $envoye = true;
         }
 
         $numero = WhatsAppService::numeroParticipant($p);
@@ -41,6 +44,11 @@ class EnvoyerRecuInscription implements ShouldQueue
                 $p->parcours?->nom ?? '',
                 $p->urlRecu(),
             ]);
+            $envoye = true;
+        }
+
+        if ($envoye) {
+            $p->forceFill(['recu_envoye_at' => now()])->saveQuietly();
         }
     }
 }

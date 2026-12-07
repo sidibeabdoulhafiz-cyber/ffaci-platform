@@ -50,13 +50,13 @@ class FormulairesTest extends TestCase
 
         for ($i = 0; $i < Contact::LIMITE_ENVOIS; $i++) {
             Livewire::test(Contact::class)
-                ->set('nom', 'Awa')->set('email', 'awa@example.test')->set('message', 'Bonjour')
+                ->set('nom', 'Awa')->set('email', 'awa@example.test')->set('sujet', 'Autre demande')->set('message', 'Bonjour')
                 ->call('envoyer')
                 ->assertHasNoErrors();
         }
 
         Livewire::test(Contact::class)
-            ->set('nom', 'Awa')->set('email', 'awa@example.test')->set('message', 'Bonjour')
+            ->set('nom', 'Awa')->set('email', 'awa@example.test')->set('sujet', 'Autre demande')->set('message', 'Bonjour')
             ->call('envoyer')
             ->assertHasErrors('message')
             ->assertSet('envoye', false);
