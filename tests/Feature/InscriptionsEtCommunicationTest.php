@@ -60,7 +60,7 @@ class InscriptionsEtCommunicationTest extends TestCase
             ->assertOk()
             ->assertSee('Inscriptions fermées')
             ->assertSee('Rendez-vous le jour J !')
-            ->assertSee('chat.whatsapp.com', false)
+            ->assertDontSee('chat.whatsapp.com', false) // the group is for registered participants
             ->assertDontSee('Valider mon inscription')
             ->assertDontSee('noindex', false);
 
@@ -199,7 +199,7 @@ class InscriptionsEtCommunicationTest extends TestCase
 
         $this->get('/')
             ->assertSee('/confidentialite', false)
-            ->assertSee('aria-label="Groupe WhatsApp"', false);
+            ->assertDontSee('chat.whatsapp.com', false); // shown to participants only, after registering
     }
 
     public function test_back_office_pages_open(): void

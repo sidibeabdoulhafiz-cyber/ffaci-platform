@@ -51,7 +51,7 @@ class Seo
 
     public function titreDocument(ParametreSite $site): string
     {
-        return $this->titreComplet ? $this->titre : $this->titre.' — '.self::SOUS_TITRE.' | '.$site->nom_plateforme;
+        return $this->titreComplet ? $this->titre : $this->titre.' | '.self::SOUS_TITRE;
     }
 
     public function descriptionFinale(ParametreSite $site): ?string

@@ -7,6 +7,8 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+/* Grid sizes chosen from data (number of courses, figures). */
+@source inline("{sm:,md:,lg:}grid-cols-{1,2,3,4}");
 
 /*
  * Two colour identities, never mixed:
@@ -18,6 +20,7 @@
 :root {
     --primaire: #4B2E83;          /* COFFACI violet */
     --primaire-fonce: #36205F;
+    --primaire-clair: #B9A3E3;    /* readable on dark backgrounds */
     --accent: #14B8A6;            /* COFFACI turquoise */
     --papier: #FAF8FC;
     --encre: #1E1433;
@@ -29,6 +32,7 @@
 [data-theme="evenement"] {
     --primaire: #078C3C;          /* flag green */
     --primaire-fonce: #05692D;
+    --primaire-clair: #3FCF7A;
     --accent: #F77F00;            /* flag orange */
     --papier: #FAF7F2;
     --encre: #16231A;
@@ -40,6 +44,7 @@
 @theme inline {
     --color-primaire: var(--primaire);
     --color-primaire-fonce: var(--primaire-fonce);
+    --color-primaire-clair: var(--primaire-clair);
     --color-accent: var(--accent);
     --color-encre: var(--encre);
     --color-papier: var(--papier);
@@ -126,3 +131,16 @@ body {
 @media print {
     header, footer, .print\:hidden { display: none !important; }
 }
+
+/* Home carousel: slow zoom-out on the active slide. */
+@media (prefers-reduced-motion: no-preference) {
+    .carrousel-zoom { transform: scale(1.06); transition: transform 7s ease-out; }
+    .carrousel-zoom.en-cours { transform: scale(1); }
+}
+
+/* Home: scrolling band of course names (content is duplicated, so -50% loops seamlessly). */
+@media (prefers-reduced-motion: no-preference) {
+    .defilement { animation: coffaci-defilement 40s linear infinite; }
+    .defilement:hover { animation-play-state: paused; }
+}
+@keyframes coffaci-defilement { to { transform: translateX(-50%); } }

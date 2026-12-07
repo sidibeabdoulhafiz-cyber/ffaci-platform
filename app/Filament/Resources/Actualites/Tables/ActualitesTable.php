@@ -25,7 +25,12 @@ class ActualitesTable
                     ->badge()
                     ->searchable(),
                 TextColumn::make('published_at')
-                    ->dateTime()
+                    ->label('Publiée le')
+                    ->dateTime('d/m/Y H:i')
+                    ->sortable(),
+                TextColumn::make('vues')
+                    ->label('Lectures')
+                    ->numeric()
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()

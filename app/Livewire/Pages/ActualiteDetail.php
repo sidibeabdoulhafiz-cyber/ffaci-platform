@@ -18,6 +18,17 @@ class ActualiteDetail extends Component
         $this->actualite = Actualite::publiees()
             ->where('slug', $slug)
             ->firstOrFail();
+
+        $this->actualite->compterVue();
+    }
+
+    public function getAutresProperty()
+    {
+        return Actualite::publiees()
+            ->whereKeyNot($this->actualite->id)
+            ->latest('published_at')
+            ->take(3)
+            ->get();
     }
 
     public function render()

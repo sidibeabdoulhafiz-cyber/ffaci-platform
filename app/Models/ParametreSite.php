@@ -42,7 +42,6 @@ class ParametreSite extends Model
             'tiktok' => ['TikTok', $this->tiktok],
             'x' => ['X', $this->x_twitter],
             'linkedin' => ['LinkedIn', $this->linkedin],
-            'whatsapp' => ['Groupe WhatsApp', $this->whatsapp_groupe_url],
         ])->filter(fn ($r) => filled($r[1]))->all();
     }
 

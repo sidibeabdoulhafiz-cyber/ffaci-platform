@@ -68,9 +68,7 @@
             </div>
         </div>
 
-        <x-groupe-whatsapp class="mt-8" />
-
-        <div class="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+        <div class="mt-8 rounded-xl border border-gray-200 bg-white p-5">
             <livewire:inscription-newsletter variante="clair" />
         </div>
 
@@ -80,6 +78,14 @@
             <a href="{{ route('actualites') }}" class="font-semibold text-primaire underline-offset-4 hover:underline">Lire les actualités</a>
         </div>
     @else
+        @if ($photos = \App\Models\Contenu::liste('accueil.photos'))
+            {{-- Past editions: a small, quiet cross-fade; loads after the form, never re-rendered. --}}
+            <figure class="mb-8">
+                <x-photos-defilantes :photos="$photos" intervalle="5000" class="h-32 sm:h-40 rounded-2xl" />
+                <figcaption class="mt-2 text-xs text-gray-500 text-center">Souvenirs des éditions précédentes</figcaption>
+            </figure>
+        @endif
+
         <div class="text-center mb-8">
             <span class="font-mono-tag text-xs tracking-widest text-accent uppercase">
                 {{ $this->edition->nom }} édition · {{ $this->edition->annee }}

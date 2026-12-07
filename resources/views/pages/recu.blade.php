@@ -1,9 +1,7 @@
 <x-layouts.site :seo="$seo" theme="evenement">
     <div class="max-w-lg mx-auto px-4 py-10 md:py-16">
         <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden print:shadow-none">
-            <div class="h-1.5 flex" aria-hidden="true">
-                <span class="flex-1" style="background-color: var(--drapeau-1)"></span><span class="flex-1" style="background-color: var(--drapeau-2)"></span><span class="flex-1" style="background-color: var(--drapeau-3)"></span>
-            </div>
+            <div class="h-1.5 bg-primaire" aria-hidden="true"></div>
             <div class="p-6 md:p-8">
                 <p class="font-mono-tag text-xs uppercase tracking-widest text-accent">Reçu d'inscription</p>
                 <h1 class="font-display font-bold text-2xl text-primaire mt-2 leading-tight">

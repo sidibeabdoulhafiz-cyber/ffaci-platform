@@ -65,11 +65,6 @@
 <body class="min-h-screen flex flex-col font-body antialiased" style="background-color: var(--papier); color: var(--encre);" x-data="{ menuOuvert: false }">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:rounded-md focus:shadow">Aller au contenu</a>
 
-    <div class="h-1.5 w-full flex" aria-hidden="true">
-        <div class="flex-1" style="background-color: var(--drapeau-1);"></div>
-        <div class="flex-1" style="background-color: var(--drapeau-2);"></div>
-        <div class="flex-1" style="background-color: var(--drapeau-3);"></div>
-    </div>
 
     <header class="bg-white/90 backdrop-blur border-b sticky top-0 z-50 transition-shadow" style="border-color: rgba(30,20,51,0.08);"
             x-data="{ defile: false }" @scroll.window.throttle.100ms="defile = window.scrollY > 8" :class="defile && 'shadow-sm'">
@@ -190,22 +185,15 @@
                 </ul>
             </div>
 
-            {{-- Lettre d'information + groupe --}}
+            {{-- Lettre d'information --}}
             <div class="sm:col-span-2 lg:col-span-4">
                 <livewire:inscription-newsletter />
-                @if ($parametre->whatsapp_groupe_url)
-                    <a href="{{ $parametre->whatsapp_groupe_url }}" target="_blank" rel="noopener"
-                       class="mt-5 inline-flex items-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-encre transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
-                        <x-icone-reseau nom="whatsapp" class="w-4 h-4" />
-                        Rejoindre le groupe WhatsApp
-                    </a>
-                @endif
             </div>
         </div>
 
         <div class="border-t border-white/10">
             <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row gap-3 md:items-center md:justify-between text-xs text-white/50">
-                <p class="font-dossard tracking-wide">&copy; {{ date('Y') }} {{ $parametre->nom_plateforme }} — Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire</p>
+                <p class="font-dossard tracking-wide">&copy; {{ date('Y') }} {{ $parametre->nom_plateforme }}, Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire</p>
                 <ul class="flex flex-wrap gap-x-5 gap-y-2">
                     <li><a href="{{ route('legal', 'mentions-legales') }}" class="hover:text-white transition">Mentions légales</a></li>
                     <li><a href="{{ route('legal', 'confidentialite') }}" class="hover:text-white transition">Confidentialité</a></li>
