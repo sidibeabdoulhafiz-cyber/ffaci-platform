@@ -14,7 +14,7 @@
     {{-- photos des éditions passées à droite.         --}}
     {{-- ============================================ --}}
     <section class="relative overflow-hidden bg-papier">
-        <div class="max-w-6xl mx-auto px-4 py-12 md:py-20 grid gap-10 lg:gap-14 {{ $photos ? 'lg:grid-cols-2' : '' }} items-center">
+        <div class="max-w-6xl mx-auto px-4 pt-6 pb-12 md:py-20 grid gap-7 lg:gap-14 {{ $photos ? 'lg:grid-cols-2' : '' }} items-center">
             <div class="{{ $photos ? '' : 'text-center max-w-3xl mx-auto' }}">
                 <span class="inline-flex items-center gap-2 font-mono-tag text-xs font-semibold uppercase tracking-wider text-primaire bg-white border border-primaire/20 px-4 py-1.5 rounded-full anim-entree">
                     <span class="relative flex w-2 h-2">
@@ -24,23 +24,23 @@
                     Inscriptions ouvertes
                 </span>
 
-                <h1 class="font-display font-extrabold text-4xl md:text-5xl lg:text-[3.4rem] mt-6 leading-[1.08] tracking-tight text-encre anim-entree" style="--delai: 100ms">
+                <h1 class="font-display font-extrabold text-[1.75rem] min-[400px]:text-3xl md:text-5xl lg:text-[3.4rem] mt-4 md:mt-6 leading-[1.1] tracking-tight text-encre anim-entree" style="--delai: 100ms">
                     @if ($edition->nom)<span class="text-primaire">{{ $edition->nom }} édition</span> des @endif
                     Foulées des Forces Armées de Côte d'Ivoire
                 </h1>
 
                 @if ($edition->date_debut || $edition->lieu)
-                    <p class="mt-6 text-gray-700 text-base md:text-lg anim-entree" style="--delai: 200ms">
+                    <p class="mt-4 md:mt-6 text-gray-700 text-sm md:text-lg anim-entree" style="--delai: 200ms">
                         <x-date-lieu :date="$edition->date_debut" :lieu="$edition->lieu" :class="$photos ? '' : 'justify-center'" />
                     </p>
                 @endif
 
                 @if ($edition->theme)
-                    <p class="mt-4 text-gray-600 italic anim-entree" style="--delai: 250ms">« {{ $edition->theme }} »</p>
+                    <p class="mt-3 md:mt-4 text-sm md:text-base text-gray-600 italic anim-entree" style="--delai: 250ms">« {{ $edition->theme }} »</p>
                 @endif
 
-                <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 {{ $photos ? '' : 'justify-center' }} anim-entree" style="--delai: 300ms">
-                    <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-primaire text-white font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce hover:shadow-xl">
+                <div class="mt-6 md:mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 {{ $photos ? '' : 'justify-center' }} anim-entree" style="--delai: 300ms">
+                    <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 whitespace-nowrap bg-primaire text-white text-sm md:text-base font-bold px-5 py-3 md:px-7 md:py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce hover:shadow-xl">
                         Je m'inscris maintenant
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </a>
@@ -63,15 +63,15 @@
                     foreach ($photos as $n => $photo) { $cadres[$n % 3][] = $photo; }
                     $cadres = array_values(array_filter($cadres));
                 @endphp
-                <div class="relative anim-entree" style="--delai: 200ms" aria-hidden="true">
+                <div class="relative order-first lg:order-none anim-entree" style="--delai: 200ms" aria-hidden="true">
                     @if (count($cadres) === 1)
-                        <x-photos-defilantes :photos="$cadres[0]" eager class="h-72 md:h-[26rem] rounded-[2rem] rounded-tr-[5rem] shadow-xl" />
+                        <x-photos-defilantes :photos="$cadres[0]" eager class="h-48 min-[400px]:h-56 md:h-[26rem] rounded-[2rem] rounded-tr-[5rem] shadow-xl" />
                     @else
-                        <div class="grid grid-cols-5 grid-rows-2 gap-3 md:gap-4 h-80 md:h-[28rem]">
-                            <x-photos-defilantes :photos="$cadres[0]" eager class="col-span-3 row-span-2 rounded-[2rem] rounded-bl-[5rem] shadow-xl" />
-                            <x-photos-defilantes :photos="$cadres[1]" delai="2000" class="col-span-2 {{ isset($cadres[2]) ? '' : 'row-span-2' }} rounded-[2rem] rounded-tr-[4rem] shadow-lg" />
+                        <div class="grid grid-cols-5 grid-rows-2 gap-2.5 md:gap-4 h-48 min-[400px]:h-56 md:h-[28rem]">
+                            <x-photos-defilantes :photos="$cadres[0]" eager class="col-span-3 row-span-2 rounded-3xl md:rounded-[2rem] rounded-bl-[3rem] md:rounded-bl-[5rem] shadow-xl" />
+                            <x-photos-defilantes :photos="$cadres[1]" delai="2000" class="col-span-2 {{ isset($cadres[2]) ? '' : 'row-span-2' }} rounded-3xl md:rounded-[2rem] rounded-tr-[2.5rem] md:rounded-tr-[4rem] shadow-lg" />
                             @isset($cadres[2])
-                                <x-photos-defilantes :photos="$cadres[2]" delai="4000" class="col-span-2 rounded-[2rem] rounded-br-[4rem] shadow-lg" />
+                                <x-photos-defilantes :photos="$cadres[2]" delai="4000" class="col-span-2 rounded-3xl md:rounded-[2rem] rounded-br-[2.5rem] md:rounded-br-[4rem] shadow-lg" />
                             @endisset
                         </div>
                     @endif

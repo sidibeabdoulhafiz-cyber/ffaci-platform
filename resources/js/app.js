@@ -117,6 +117,48 @@ const base64EnOctets = (b64) => {
 }
 
 document.addEventListener('alpine:init', () => {
+    // Photo wheel (About page): the ring turns one step per wheel notch, swipe or key.
+    window.Alpine.data('rouePhotos', (n) => ({
+        i: 0,
+        angle: 0,
+        survol: false,
+        cumul: 0,
+        verrou: false,
+        departX: null,
+        init() {
+            if (n < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+            setInterval(() => { if (!this.survol && !document.hidden) this.suivante() }, 4500)
+        },
+        tourner(sens) {
+            this.angle -= sens * (360 / n)
+            this.i = (this.i + sens + n) % n
+        },
+        suivante() { this.tourner(1) },
+        precedente() { this.tourner(-1) },
+        aller(k) {
+            let ecart = (k - this.i + n) % n
+            if (ecart > n / 2) ecart -= n
+            this.angle -= ecart * (360 / n)
+            this.i = k
+        },
+        molette(e) {
+            e.preventDefault()
+            this.cumul += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+            if (this.verrou || Math.abs(this.cumul) < 40) return
+            this.tourner(this.cumul > 0 ? 1 : -1)
+            this.cumul = 0
+            this.verrou = true
+            setTimeout(() => (this.verrou = false), 350)
+        },
+        debutBalayage(e) { this.departX = e.changedTouches[0].clientX },
+        finBalayage(e) {
+            if (this.departX === null) return
+            const dx = e.changedTouches[0].clientX - this.departX
+            this.departX = null
+            if (Math.abs(dx) > 40) this.tourner(dx < 0 ? 1 : -1)
+        },
+    }))
+
     window.Alpine.data('notificationsNavigateur', (cle) => ({
         // indisponible | iphone | proposer | actif | refuse
         etat: 'indisponible',

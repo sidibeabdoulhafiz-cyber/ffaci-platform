@@ -138,10 +138,7 @@
         <div class="max-w-6xl mx-auto px-4 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {{-- À propos + réseaux --}}
             <div class="lg:col-span-4">
-                <a href="{{ route('accueil') }}" class="inline-flex mb-5 rounded-2xl bg-white p-2.5" aria-label="{{ $parametre->nom_plateforme }}">
-                    <img src="{{ $parametre->logo ? Storage::url($parametre->logo) : asset('images/logo-coffaci.svg') }}"
-                         alt="{{ $parametre->nom_plateforme }}" class="h-16 w-auto" width="60" height="64" loading="lazy">
-                </a>
+                <a href="{{ route('accueil') }}" class="inline-block mb-4 font-display font-bold text-xl">{{ $parametre->nom_plateforme }}</a>
                 <p class="text-sm text-white/70 leading-relaxed max-w-md">
                     {{ \Illuminate\Support\Str::limit($parametre->description, 220) ?: "Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire : le sport au service du lien Armée-Nation." }}
                 </p>

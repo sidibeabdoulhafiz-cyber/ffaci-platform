@@ -34,6 +34,12 @@ return new class extends Migration
                 }
             });
 
+        // Three standard courses (3, 5 and 15 km): the 10 km placeholder is switched
+        // off until the committee writes its text (it can be switched back on in the admin).
+        DB::table('parcours_modeles')->where('distance', '10')
+            ->where('description', 'Une distance intermédiaire entre le 5 km et le 15 km.')
+            ->update(['actif' => false]);
+
         DB::table('parcours_modeles')
             ->where('distance', '3')
             ->where('public_vise', 'Ouvert à tous, à son rythme : familles, débutants, seniors.')

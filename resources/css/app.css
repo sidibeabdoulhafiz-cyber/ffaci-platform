@@ -89,16 +89,10 @@ body {
 .nav-link:hover::after,
 .nav-link.is-active::after { width: 100%; }
 
-/* Ligne d'arrivée pointillée pour séparer le footer */
+/* Single plain line that separates the footer */
 .ligne-arrivee {
-    background-image: repeating-linear-gradient(
-        90deg,
-        rgba(255,255,255,0.35) 0,
-        rgba(255,255,255,0.35) 10px,
-        transparent 10px,
-        transparent 20px
-    );
-    height: 2px;
+    background-color: rgba(255,255,255,0.15);
+    height: 1px;
 }
 
 [x-cloak] { display: none !important; }

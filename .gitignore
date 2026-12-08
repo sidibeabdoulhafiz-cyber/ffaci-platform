@@ -53,4 +53,4 @@ uploads/
 
 # OS
 Thumbs.db
-.DS_Store
+.DS_Store/deploy/livraison
