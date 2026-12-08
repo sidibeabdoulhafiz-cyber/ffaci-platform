@@ -28,11 +28,11 @@
         $photosApropos = Contenu::liste('apropos.photos');
         $avecPhotos = (bool) $photosApropos;
     @endphp
-    <section class="py-20 md:py-24 bg-white overflow-hidden">
+    <section class="py-20 md:py-24 bg-white overflow-x-clip">
         <div class="{{ $avecPhotos ? 'max-w-6xl grid lg:grid-cols-2 gap-14 lg:gap-16 items-center' : 'max-w-4xl' }} mx-auto px-6">
             @if ($avecPhotos)
-                <div data-reveal>
-                    <x-roue-photos :photos="$photosApropos" />
+                <div class="lg:sticky lg:top-28 lg:self-start" data-reveal>
+                    <x-roue-photos :photos="$photosApropos" class="lg:max-w-none" />
                 </div>
             @endif
             <div>

@@ -12,6 +12,7 @@ use App\Support\Seo;
 use App\Support\Telephone;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -264,6 +265,17 @@ class FormulaireInscription extends Component
             $this->addError('general', 'Les inscriptions sont fermées pour le moment.');
             return;
         }
+
+        // Limits automated mass sign-ups; generous enough for a family or an
+        // office registering several people from the same connection.
+        $cle = 'inscription:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($cle, 30)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cle) / 60);
+            $this->addError('general', "Beaucoup d'inscriptions ont été envoyées depuis cette connexion. Merci de réessayer dans {$minutes} minute(s).");
+
+            return;
+        }
+        RateLimiter::hit($cle, 3600);
 
         // Number and e-mail duplicates are refused by the rules above.
         $donnees = [
