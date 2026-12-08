@@ -53,5 +53,6 @@ uploads/
 
 # OS
 Thumbs.db
-.DS_Store/deploy/livraison
+.DS_Store
+/deploy/livraison
 /arborescence.txt
