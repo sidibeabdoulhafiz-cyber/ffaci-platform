@@ -67,6 +67,25 @@ class Accueil extends Component
             ->get();
     }
 
+    /** Built from the edition's own data: name, date, place and course distances. */
+    private function descriptionEdition(): string
+    {
+        $e = $this->edition;
+        $phrase = trim(($e->nom ? $e->nom.' édition des ' : '').Seo::SOUS_TITRE)
+            .($e->date_debut ? ', le '.$e->date_debut->translatedFormat('j F Y') : '')
+            .($e->lieu ? ' à '.$e->lieu : '').'.';
+
+        $distances = $this->parcours->map(fn ($p) => $p->distanceAffichee())->filter()->values()->all();
+        if ($distances) {
+            $liste = count($distances) > 1
+                ? implode(', ', array_slice($distances, 0, -1)).' et '.end($distances)
+                : $distances[0];
+            $phrase .= ' Parcours de '.$liste.'.';
+        }
+
+        return $phrase.($this->inscriptionsOuvertes ? ' Inscriptions ouvertes en ligne.' : '');
+    }
+
     public function render()
     {
         $seo = Seo::page('accueil', Seo::SOUS_TITRE.' | '.$this->parametre->nom_plateforme);
@@ -74,6 +93,9 @@ class Accueil extends Component
 
         if ($this->edition) {
             $seo->schemas[] = Seo::evenement($this->edition, $this->parametre);
+            $seo->description ??= $this->descriptionEdition();
+        } else {
+            $seo->description ??= "Le COFFACI organise les Foulées des Forces Armées de Côte d'Ivoire, une course et une marche qui mettent le sport au service du lien Armée-Nation.";
         }
 
         return view('livewire.pages.accueil')->layoutData(['seo' => $seo]);

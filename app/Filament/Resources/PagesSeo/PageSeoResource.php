@@ -52,7 +52,8 @@ class PageSeoResource extends Resource
                 ->columnSpanFull(),
             Textarea::make('description')
                 ->label('Résumé affiché sous le titre dans Google')
-                ->helperText('Une ou deux phrases qui donnent envie de cliquer. Idéalement 120 à 155 caractères. Vide : la description du site est utilisée.')
+                ->helperText('Une ou deux phrases qui donnent envie de cliquer. Idéalement 120 à 155 caractères. Laissez vide pour garder le résumé écrit automatiquement (affiché en gris).')
+                ->placeholder(fn (?PageSeo $record) => \App\Support\Seo::DESCRIPTIONS[$record?->cle] ?? ($record?->cle === 'accueil' ? 'Écrit automatiquement à partir de l’édition : nom, date, lieu et parcours.' : ($record?->cle === 'programme' ? 'Écrit automatiquement à partir de l’édition : date, lieu et parcours.' : null)))
                 ->maxLength(320)
                 ->rows(3)
                 ->columnSpanFull(),
@@ -72,8 +73,9 @@ class PageSeoResource extends Resource
             ->columns([
                 TextColumn::make('nom')->label('Page'),
                 TextColumn::make('titre')->label('Titre')->placeholder('Par défaut')->limit(50),
-                IconColumn::make('description')->label('Résumé')->boolean()
-                    ->state(fn (PageSeo $record) => filled($record->description)),
+                TextColumn::make('description')->label('Résumé')
+                    ->state(fn (PageSeo $record) => filled($record->description) ? 'Personnalisé' : 'Automatique')
+                    ->badge()->color(fn (string $state) => $state === 'Personnalisé' ? 'success' : 'gray'),
             ])
             ->paginated(false)
             ->recordActions([EditAction::make()]);

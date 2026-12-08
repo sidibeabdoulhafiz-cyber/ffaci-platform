@@ -158,18 +158,14 @@
 
                 <div class="grid md:grid-cols-3 gap-5" data-reveal-groupe>
                     @foreach ($missions as $n => $mission)
-                        @php $photo = $photos[($n + 1) % max(1, count($photos))] ?? null; $vedette = $n === 1; @endphp
+                        @php $vedette = $n === 1; @endphp
                         <article data-reveal @class([
-                            'relative overflow-hidden rounded-[1.75rem] p-6 md:p-7 flex flex-col min-h-[15rem] md:min-h-[19rem]',
+                            'relative overflow-hidden rounded-[1.75rem] p-6 md:p-7 flex flex-col min-h-[12rem] md:min-h-[16rem]',
                             'bg-primaire text-white md:-translate-y-4 shadow-2xl shadow-primaire/25' => $vedette,
-                            'bg-encre text-white' => ! $vedette,
+                            'bg-papier text-encre ring-1 ring-gray-200' => ! $vedette,
                         ])>
-                            @if ($photo)
-                                <img loading="lazy" decoding="async" src="{{ Storage::url($photo) }}" alt="" class="absolute inset-0 w-full h-full object-cover {{ $vedette ? 'opacity-25' : 'opacity-40' }}">
-                                <div class="absolute inset-0 bg-gradient-to-t {{ $vedette ? 'from-primaire via-primaire/80' : 'from-encre via-encre/80' }} to-transparent"></div>
-                            @endif
-                            <span class="relative font-mono-tag text-xs text-white/60">0{{ $n + 1 }}</span>
-                            <p class="relative mt-auto font-display font-semibold text-lg leading-snug">{{ $mission }}</p>
+                            <span @class(['font-display font-extrabold text-5xl leading-none', 'text-white/25' => $vedette, 'text-accent' => ! $vedette])>0{{ $n + 1 }}</span>
+                            <p class="mt-auto pt-8 font-display font-semibold text-lg leading-snug">{{ $mission }}</p>
                         </article>
                     @endforeach
                 </div>

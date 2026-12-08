@@ -36,13 +36,22 @@ class Seo
      * Metadata for one of the fixed pages, honouring what the admin typed in
      * "Référencement des pages".
      */
+    /** Descriptions used until the admin writes its own in "Référencement des pages". */
+    public const DESCRIPTIONS = [
+        'actualites' => "Les actualités des Foulées des Forces Armées de Côte d'Ivoire : annonces, préparatifs des éditions et vie du comité d'organisation (COFFACI).",
+        'galerie' => "Les photos des Foulées des Forces Armées de Côte d'Ivoire : départs, parcours et moments partagés entre militaires et civils, édition après édition.",
+        'a-propos' => "Le COFFACI, Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire : sa mission, ses valeurs et son engagement pour le lien Armée-Nation.",
+        'contact' => "Écrivez au comité d'organisation des Foulées des Forces Armées de Côte d'Ivoire : inscription, parcours, partenariat ou presse, nous vous répondons.",
+        'inscription' => "Inscrivez-vous en ligne aux Foulées des Forces Armées de Côte d'Ivoire en deux minutes : choisissez votre parcours et recevez aussitôt votre numéro.",
+    ];
+
     public static function page(string $cle, string $titre, array $fil = []): self
     {
         $page = PageSeo::pour($cle);
 
         return new self(
             titre: $page?->titre ?: $titre,
-            description: $page?->description,
+            description: $page?->description ?: (self::DESCRIPTIONS[$cle] ?? null),
             image: $page?->image,
             fil: $fil,
             titreComplet: filled($page?->titre),
@@ -63,9 +72,10 @@ class Seo
 
     public function imageFinale(ParametreSite $site): ?string
     {
-        $chemin = $this->image ?: $site->image_couverture ?: $site->logo;
+        $chemin = $this->image ?: $site->image_couverture;
 
-        return $chemin ? self::fichier($chemin) : null;
+        // Default share picture (site colours and name) so links always show a preview.
+        return $chemin ? self::fichier($chemin) : self::absolu('/images/partage.jpg');
     }
 
     /**

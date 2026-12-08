@@ -2,42 +2,47 @@
     use App\Models\Contenu;
     $image = Contenu::valeur('apropos.image') ?: $this->parametre->image_couverture;
     $morceaux = array_map('trim', explode(',', Contenu::texte('coffaci.slogan')));
+    $photosApropos = Contenu::liste('apropos.photos');
+    $chiffres = Contenu::liste('apropos.chiffres');
+    $missions = Contenu::liste('apropos.missions');
+    $initiatives = Contenu::liste('apropos.initiatives');
 @endphp
 <div>
-    {{-- Bandeau --}}
-    <section class="relative overflow-hidden min-h-[60vh] flex items-center bg-primaire">
+    {{-- ================================================================ --}}
+    {{-- HERO                                                                --}}
+    {{-- ================================================================ --}}
+    <section class="relative bg-encre text-white overflow-hidden lg:rounded-b-[3rem]">
         @if ($image)
             <img fetchpriority="high" src="{{ Storage::url($image) }}" alt="" class="absolute inset-0 w-full h-full object-cover">
         @endif
-        <div class="absolute inset-0 bg-gradient-to-r from-primaire/90 via-primaire/75 to-encre/60"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-encre via-encre/85 to-encre/40"></div>
+        <div class="absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
 
-        <div class="relative max-w-4xl mx-auto px-6 py-24 text-center text-white">
+        <div class="relative max-w-6xl mx-auto px-4 pt-12 pb-14 md:pt-24 md:pb-28">
             @if ($badge = Contenu::texte('apropos.badge'))
-                <span class="inline-flex items-center px-5 py-2 rounded-full bg-white/10 backdrop-blur-md font-mono-tag text-xs uppercase tracking-[0.3em] border border-white/20 anim-entree">{{ $badge }}</span>
+                <span class="inline-flex items-center font-mono-tag text-[11px] md:text-xs font-semibold uppercase tracking-wider bg-white/10 border border-white/20 backdrop-blur px-3.5 py-1.5 rounded-full anim-entree">{{ $badge }}</span>
             @endif
-            <h1 class="mt-8 text-4xl md:text-6xl font-display font-extrabold leading-tight anim-entree" style="--delai: 100ms">{{ Contenu::texte('apropos.titre') }}</h1>
+            <h1 class="mt-5 max-w-3xl font-display font-extrabold text-[1.9rem] min-[400px]:text-[2.1rem] md:text-6xl leading-[1.08] tracking-tight anim-entree" style="--delai: 100ms">{{ Contenu::texte('apropos.titre') }}</h1>
             @foreach (Contenu::paragraphes('apropos.intro') as $p)
-                <p class="mt-8 max-w-2xl mx-auto text-lg leading-8 text-white/85 anim-entree" style="--delai: 200ms">{{ $p }}</p>
+                <p class="mt-5 md:mt-7 max-w-2xl text-sm md:text-lg leading-relaxed text-white/80 anim-entree" style="--delai: 200ms">{{ $p }}</p>
             @endforeach
         </div>
     </section>
 
-
-    {{-- Qui sommes-nous --}}
-    @php
-        $photosApropos = Contenu::liste('apropos.photos');
-        $avecPhotos = (bool) $photosApropos;
-    @endphp
-    <section class="py-20 md:py-24 bg-white overflow-x-clip">
-        <div class="{{ $avecPhotos ? 'max-w-6xl grid lg:grid-cols-2 gap-14 lg:gap-16 items-center' : 'max-w-4xl' }} mx-auto px-6">
-            @if ($avecPhotos)
+    {{-- ================================================================ --}}
+    {{-- QUI SOMMES-NOUS : roue de photos + texte                            --}}
+    {{-- ================================================================ --}}
+    <section class="py-16 md:py-24 bg-white overflow-x-clip">
+        <div class="{{ $photosApropos ? 'max-w-6xl grid lg:grid-cols-2 gap-12 lg:gap-16' : 'max-w-4xl' }} mx-auto px-4">
+            @if ($photosApropos)
                 <div class="lg:sticky lg:top-28 lg:self-start" data-reveal>
                     <x-roue-photos :photos="$photosApropos" class="lg:max-w-none" />
                 </div>
             @endif
             <div>
-                <x-titre-section surtitre="Qui sommes-nous" :titre="Contenu::texte('apropos.qui_titre')" :centre="false" />
-                <div class="space-y-6 text-gray-600 leading-8" data-reveal>
+                <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent" data-reveal>Qui sommes-nous</p>
+                <h2 class="font-display font-extrabold text-3xl md:text-4xl leading-[1.1] tracking-tight text-encre mt-3" data-reveal>{{ Contenu::texte('apropos.qui_titre') }}</h2>
+                <div class="mt-8 space-y-5 text-gray-600 leading-8" data-reveal>
                     @foreach (Contenu::paragraphes('apropos.qui_texte') as $p)
                         <p>{{ $p }}</p>
                     @endforeach
@@ -47,53 +52,14 @@
     </section>
 
     {{-- Faits marquants --}}
-    @if ($chiffres = Contenu::liste('apropos.chiffres'))
-        <section class="bg-papier py-16 border-y border-gray-200">
-            <div class="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-{{ min(4, count($chiffres)) }} gap-4 md:gap-6" data-reveal-groupe>
-                @foreach ($chiffres as $n => $chiffre)
-                    <div data-reveal class="rounded-2xl border border-gray-200 bg-white px-4 py-7 text-center">
-                        <p class="font-display font-extrabold text-3xl {{ $n % 2 ? 'text-primaire' : 'text-accent' }}">{{ $chiffre['valeur'] ?? '' }}</p>
-                        <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">{{ $chiffre['libelle'] ?? '' }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
-
-    {{-- Mission --}}
-    <section class="py-20 md:py-24 bg-white">
-        <div class="max-w-4xl mx-auto px-6">
-            <x-titre-section surtitre="Notre mission" :titre="Contenu::texte('apropos.mission_titre')" />
-            <ul class="grid md:grid-cols-2 gap-x-10 gap-y-5" data-reveal>
-                @foreach (Contenu::liste('apropos.missions') as $mission)
-                    <li class="flex items-start gap-3">
-                        <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center bg-primaire">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                        </span>
-                        <span class="text-gray-600 leading-7">{{ $mission }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    </section>
-
-    {{-- Autres initiatives --}}
-    @if ($initiatives = Contenu::liste('apropos.initiatives'))
-        <section class="bg-papier py-20 md:py-24 border-t border-gray-200">
-            <div class="max-w-6xl mx-auto px-6">
-                <x-titre-section surtitre="Au-delà des Foulées" :titre="Contenu::texte('apropos.initiatives_titre')">
-                    @foreach (Contenu::paragraphes('apropos.initiatives_intro') as $p)
-                        <p class="mt-4 text-gray-600 max-w-2xl mx-auto">{{ $p }}</p>
-                    @endforeach
-                </x-titre-section>
-                <div class="grid md:grid-cols-2 lg:grid-cols-{{ min(4, count($initiatives)) }} gap-6" data-reveal-groupe>
-                    @foreach ($initiatives as $n => $initiative)
-                        <div data-reveal class="bg-white rounded-2xl border border-gray-200 p-7 hover:shadow-xl transition motion-safe:hover:-translate-y-1">
-                            <p class="font-mono-tag text-xs font-semibold uppercase tracking-widest {{ $n % 2 ? 'text-primaire' : 'text-accent' }}">{{ str_pad($n + 1, 2, '0', STR_PAD_LEFT) }}</p>
-                            <h3 class="mt-3 font-display font-semibold text-lg text-primaire">{{ $initiative['titre'] ?? '' }}</h3>
-                            @if (! empty($initiative['texte']))
-                                <p class="mt-3 text-gray-600 text-sm leading-6">{{ $initiative['texte'] }}</p>
-                            @endif
+    @if ($chiffres)
+        <section class="bg-white pb-16 md:pb-20">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="grid grid-cols-2 md:grid-cols-{{ min(4, count($chiffres)) }} gap-y-8 border-y border-gray-200 py-10" data-reveal-groupe>
+                    @foreach ($chiffres as $chiffre)
+                        <div data-reveal class="px-2 md:border-l first:border-l-0 border-gray-200 md:px-6">
+                            <p class="font-display font-extrabold text-4xl md:text-5xl text-primaire tracking-tight">{{ $chiffre['valeur'] ?? '' }}</p>
+                            <p class="mt-2 text-sm font-semibold text-encre">{{ $chiffre['libelle'] ?? '' }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -101,44 +67,103 @@
         </section>
     @endif
 
-    {{-- Vision, valeurs, engagement --}}
-    <section class="py-20 md:py-24 bg-white">
-        <div class="max-w-4xl mx-auto px-6 space-y-20">
-            <div class="text-center">
-                <x-titre-section surtitre="Notre vision" titre="Où nous allons" class="mb-6!" />
-                <p class="text-xl md:text-2xl font-display font-semibold text-primaire leading-snug italic">« {{ Contenu::texte('coffaci.vision') }} »</p>
+    {{-- ================================================================ --}}
+    {{-- MISSION : cartes numérotées                                         --}}
+    {{-- ================================================================ --}}
+    @if ($missions)
+        <section class="relative bg-primaire-fonce text-white py-16 md:py-24 overflow-hidden">
+            <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto px-4">
+                <x-titre-section surtitre="Notre mission" :titre="Contenu::texte('apropos.mission_titre')" clair />
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-reveal-groupe>
+                    @foreach ($missions as $n => $mission)
+                        <li data-reveal class="rounded-[1.75rem] bg-white/5 border border-white/10 p-6 backdrop-blur-sm">
+                            <span class="font-display font-extrabold text-4xl text-accent">{{ str_pad($n + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <p class="mt-4 font-display font-semibold leading-snug">{{ $mission }}</p>
+                        </li>
+                    @endforeach
+                </ol>
             </div>
+        </section>
+    @endif
 
-            <div class="text-center">
-                <x-titre-section surtitre="Nos valeurs" titre="Ce qui nous guide" class="mb-6!" />
-                <div class="flex flex-wrap justify-center gap-3" data-reveal>
-                    @foreach (Contenu::liste('coffaci.valeurs') as $valeur)
-                        <span class="dossard font-dossard text-sm uppercase tracking-wide px-5 py-2.5 rounded-lg text-primaire">{{ $valeur }}</span>
+    {{-- ================================================================ --}}
+    {{-- AU-DELÀ DES FOULÉES                                                 --}}
+    {{-- ================================================================ --}}
+    @if ($initiatives)
+        <section class="bg-white py-16 md:py-24">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="grid lg:grid-cols-2 gap-6 lg:gap-12 items-end mb-10 md:mb-14" data-reveal>
+                    <div>
+                        <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">Au-delà des Foulées</p>
+                        <h2 class="font-display font-extrabold text-3xl md:text-4xl leading-[1.1] tracking-tight text-encre mt-3">{{ Contenu::texte('apropos.initiatives_titre') }}</h2>
+                    </div>
+                    @foreach (Contenu::paragraphes('apropos.initiatives_intro') as $p)
+                        <p class="text-gray-600 leading-relaxed">{{ $p }}</p>
+                    @endforeach
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, count($initiatives)) }} gap-5" data-reveal-groupe>
+                    @foreach ($initiatives as $n => $initiative)
+                        @php $vedette = $n === 1; @endphp
+                        <article data-reveal @class([
+                            'rounded-[1.75rem] p-6 md:p-7 transition motion-safe:hover:-translate-y-1',
+                            'bg-primaire text-white shadow-2xl shadow-primaire/25' => $vedette,
+                            'bg-papier text-encre ring-1 ring-gray-200' => ! $vedette,
+                        ])>
+                            <span @class(['font-display font-extrabold text-4xl leading-none', 'text-white/30' => $vedette, 'text-accent' => ! $vedette])>{{ str_pad($n + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <h3 class="mt-6 font-display font-bold text-lg">{{ $initiative['titre'] ?? '' }}</h3>
+                            @if (! empty($initiative['texte']))
+                                <p @class(['mt-3 text-sm leading-6', 'text-white/80' => $vedette, 'text-gray-600' => ! $vedette])>{{ $initiative['texte'] }}</p>
+                            @endif
+                        </article>
                     @endforeach
                 </div>
             </div>
+        </section>
+    @endif
 
-            <div class="text-center">
-                <x-titre-section surtitre="Notre engagement" titre="Ce que nous promettons" class="mb-6!" />
+    {{-- ================================================================ --}}
+    {{-- VISION, VALEURS, ENGAGEMENT                                         --}}
+    {{-- ================================================================ --}}
+    <section class="bg-papier py-16 md:py-24">
+        <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-3 gap-5" data-reveal-groupe>
+            <div data-reveal class="rounded-[1.75rem] bg-encre text-white p-7 md:p-8">
+                <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">Notre vision</p>
+                <p class="mt-5 font-display font-semibold text-xl leading-snug">« {{ Contenu::texte('coffaci.vision') }} »</p>
+            </div>
+            <div data-reveal class="rounded-[1.75rem] bg-white ring-1 ring-gray-200 p-7 md:p-8">
+                <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">Nos valeurs</p>
+                <div class="flex flex-wrap gap-2.5 mt-5">
+                    @foreach (Contenu::liste('coffaci.valeurs') as $valeur)
+                        <span class="dossard font-dossard text-sm uppercase tracking-wide px-4 py-2 rounded-lg text-primaire">{{ $valeur }}</span>
+                    @endforeach
+                </div>
+            </div>
+            <div data-reveal class="rounded-[1.75rem] bg-white ring-1 ring-gray-200 p-7 md:p-8">
+                <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">Notre engagement</p>
                 @foreach (Contenu::paragraphes('apropos.engagement') as $p)
-                    <p class="text-gray-600 leading-8 max-w-2xl mx-auto" data-reveal>{{ $p }}</p>
+                    <p class="mt-5 text-gray-600 text-sm leading-7">{{ $p }}</p>
                 @endforeach
             </div>
-
-            <x-suivez-nous class="max-w-xl mx-auto text-center [&_ul]:justify-center" />
         </div>
+        <x-suivez-nous class="max-w-xl mx-auto px-4 mt-12 text-center [&_ul]:justify-center" />
     </section>
 
-    {{-- Slogan --}}
-    <section class="py-24 relative overflow-hidden bg-encre">
-        <div class="ligne-arrivee absolute top-0 left-0 right-0"></div>
-        <div class="max-w-3xl mx-auto px-6 text-center">
-            <p class="font-mono-tag text-white/60 uppercase tracking-widest text-xs">Notre slogan</p>
-            <p class="mt-5 text-3xl md:text-5xl font-display font-extrabold leading-tight" data-reveal>
-                @foreach ($morceaux as $n => $morceau)
-                    <span class="{{ ['text-accent', 'text-white', 'text-primaire-clair'][$n % 3] }}">{{ $morceau }}{{ $loop->last ? '' : ',' }}</span>
-                @endforeach
-            </p>
+    {{-- ================================================================ --}}
+    {{-- APPEL FINAL : slogan                                                --}}
+    {{-- ================================================================ --}}
+    <section class="px-4 py-16 md:py-20 bg-white">
+        <div class="max-w-6xl mx-auto relative overflow-hidden rounded-[2rem] bg-primaire text-white px-6 py-12 md:px-14 md:py-16 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-accent/30 blur-3xl" aria-hidden="true"></div>
+            <div class="relative" data-reveal>
+                <p class="font-mono-tag text-white/60 uppercase tracking-widest text-xs">Notre slogan</p>
+                <p class="mt-3 text-2xl md:text-4xl font-display font-extrabold leading-tight">
+                    @foreach ($morceaux as $n => $morceau)
+                        <span class="{{ $n % 2 ? 'text-accent' : 'text-white' }}">{{ $morceau }}{{ $loop->last ? '' : ',' }}</span>
+                    @endforeach
+                </p>
+            </div>
+            <a href="{{ route('contact') }}" class="relative inline-flex items-center justify-center gap-2 bg-white text-encre font-bold px-7 py-3.5 rounded-full hover:bg-accent transition motion-safe:hover:-translate-y-0.5">Nous écrire</a>
         </div>
     </section>
 </div>
