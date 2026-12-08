@@ -19,9 +19,6 @@ return [
                 'accueil.hero_texte' => ['texte_long', 'Texte', "Organisation à but non lucratif composée de bénévoles issus des Forces de Défense et de Sécurité et de la société civile, le COFFACI conçoit, organise et promeut des initiatives renforçant durablement le lien Armée-Nation à travers le sport."],
                 'accueil.hero_bouton' => ['texte', 'Texte du bouton', 'Découvrir le COFFACI'],
             ],
-            'Photos des éditions passées' => [
-                'accueil.photos' => ['images', "Photos (à droite du bandeau quand les inscriptions sont ouvertes, et en petit diaporama sur la page d'inscription). Glissez pour changer l'ordre.", []],
-            ],
             'Bandeau défilant (sous le bandeau principal)' => [
                 'accueil.defilant_actif' => ['oui_non', 'Afficher le bandeau défilant', true],
                 'accueil.defilant' => ['liste', "Textes qui défilent, un par ligne (une phrase d'annonce, des mots clés…). Vide : les noms des parcours de l'édition.", []],
@@ -58,14 +55,12 @@ return [
         'libelle' => 'À propos',
         'sections' => [
             'Bandeau' => [
-                'apropos.image' => ['image', "Image du bandeau (vide : image de couverture du site)", null],
                 'apropos.badge' => ['texte', 'Badge', 'Depuis 2022'],
                 'apropos.titre' => ['texte', 'Grand titre', 'À propos du COFFACI'],
                 'apropos.intro' => ['texte_long', 'Texte', "Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire : une organisation à but non lucratif au service du lien Armée-Nation."],
             ],
             'Qui sommes-nous' => [
                 'apropos.qui_titre' => ['texte', 'Titre', 'Des bénévoles des Forces de Défense et de Sécurité et de la société civile, unis pour le lien Armée-Nation.'],
-                'apropos.photos' => ['images', "Photos affichées en cercles à côté du texte (3 ou plus conseillées). Glissez pour changer l'ordre.", []],
                 'apropos.qui_texte' => ['texte_long', 'Texte', "Le Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire (COFFACI) est une organisation à but non lucratif, composée de bénévoles issus des Forces de Défense et de Sécurité ainsi que de la société civile. Il a été créé pour concevoir, organiser et promouvoir des initiatives contribuant au renforcement durable du lien Armée-Nation à travers le sport, la citoyenneté, la solidarité et l'engagement communautaire.\n\nConvaincu que la cohésion nationale constitue un levier essentiel de paix, de stabilité et de développement, le COFFACI œuvre à rapprocher les Forces Armées et les populations civiles autour d'activités fédératrices favorisant le dialogue, la confiance mutuelle et le vivre-ensemble.\n\nDans cette dynamique, le COFFACI organise depuis 2022 les Foulées des Forces Armées de Côte d'Ivoire, un événement sportif, civique et institutionnel devenu l'une des plus importantes manifestations de rapprochement civilo-militaire du pays. Chaque édition rassemble plusieurs milliers de participants issus des Forces de Défense et de Sécurité, des administrations publiques, du secteur privé, des organisations de la société civile et de la population ivoirienne.\n\nAu fil des éditions, les Foulées se sont imposées comme un symbole de cohésion, de fraternité, de patriotisme et de solidarité nationale, conduisant à la mise en place d'une structure permanente capable d'assurer leur organisation, leur professionnalisation et leur pérennité."],
                 'apropos.chiffres' => ['chiffres', 'Faits marquants', [
                     ['valeur' => '2022', 'libelle' => 'Année de création'],
@@ -137,6 +132,24 @@ return [
                     'Bénévolat',
                     'Autre demande',
                 ]],
+            ],
+        ],
+    ],
+
+    // Every picture of the fixed pages, in one admin screen ("Photos du site").
+    'photos' => [
+        'libelle' => 'Photos du site',
+        'descriptions' => [
+            "Accueil : grand bandeau" => "Ces photos défilent en fond du grand bandeau, en haut de l'accueil (qu'il y ait une édition ou non). Elles servent aussi pour la bande « En images » et le petit diaporama de la page d'inscription. Photos en largeur (paysage) conseillées.",
+            'À propos' => "Le bandeau du haut de la page À propos, et la roue de photos à côté de « Qui sommes-nous ».",
+        ],
+        'sections' => [
+            "Accueil : grand bandeau" => [
+                'accueil.photos' => ['images', 'Photos du bandeau (la première s’affiche en premier)', []],
+            ],
+            'À propos' => [
+                'apropos.image' => ['image', "Image du bandeau (vide : image de couverture du site)", null],
+                'apropos.photos' => ['images', 'Photos de la roue (3 ou plus conseillées, carrées de préférence)', []],
             ],
         ],
     ],

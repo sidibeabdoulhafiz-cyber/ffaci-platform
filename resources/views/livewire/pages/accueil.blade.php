@@ -3,7 +3,7 @@
     $edition = $this->edition;
     $ouvertes = $this->inscriptionsOuvertes;
     $diapositives = $this->diapositives;
-    // Photos of past editions (admin: Textes du site → Accueil); fall back to the edition's own images.
+    // Hero photos (admin: Photos du site); fall back to the edition's own images.
     $photos = Contenu::liste('accueil.photos')
         ?: array_values(array_filter([$edition?->image_couverture, $this->parametre->image_couverture, $edition?->affiche]));
     $fond = $photos[0] ?? null;
@@ -21,14 +21,14 @@
     {{-- ================================================================ --}}
     <section class="relative bg-encre text-white overflow-hidden lg:rounded-b-[3rem]">
         @if (count($photos) > 1)
-            <x-photos-defilantes :photos="array_slice($photos, 0, 4)" eager intervalle="7000" class="!absolute inset-0 !bg-encre" />
+            <x-photos-defilantes :photos="array_slice($photos, 0, 8)" eager intervalle="7000" class="!absolute inset-0 !bg-encre" />
         @elseif ($fond)
             <img fetchpriority="high" src="{{ Storage::url($fond) }}" alt="" class="absolute inset-0 w-full h-full object-cover">
         @endif
-        <div class="absolute inset-0 bg-gradient-to-r from-encre via-encre/85 to-encre/40"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-encre/90 via-transparent to-transparent"></div>
+        {{-- Light veil: the photos stay visible, the text stays readable. --}}
+        <div class="absolute inset-0 bg-gradient-to-t from-encre/85 via-encre/35 to-encre/20 lg:bg-gradient-to-r lg:from-encre/80 lg:via-encre/45 lg:to-transparent"></div>
 
-        <div class="relative max-w-6xl mx-auto px-4 pt-10 pb-12 md:pt-20 md:pb-24 grid lg:grid-cols-[1fr_22rem] gap-8 lg:gap-12 items-center">
+        <div class="relative max-w-6xl mx-auto px-4 pt-40 pb-8 min-h-[34rem] md:min-h-0 md:pt-24 md:pb-24 flex flex-col justify-end lg:grid lg:grid-cols-[1fr_22rem] gap-8 lg:gap-12 lg:items-center [text-shadow:0_1px_12px_rgb(0_0_0/0.45)]">
             <div>
                 @if ($edition)
                     <span class="inline-flex items-center gap-2 font-mono-tag text-[11px] md:text-xs font-semibold uppercase tracking-wider bg-white/10 border border-white/20 backdrop-blur px-3.5 py-1.5 rounded-full anim-entree">
@@ -45,7 +45,7 @@
                         @endif
                     </span>
 
-                    <h1 class="font-display font-extrabold text-[1.9rem] min-[400px]:text-[2.1rem] md:text-6xl mt-5 leading-[1.08] tracking-tight anim-entree" style="--delai: 100ms">
+                    <h1 class="font-display font-extrabold text-[1.6rem] min-[400px]:text-[1.8rem] md:text-5xl lg:text-6xl mt-4 leading-[1.1] tracking-tight anim-entree" style="--delai: 100ms">
                         @if ($edition->nom)<span class="text-accent">{{ $edition->nom }} édition</span><br class="hidden md:block"> @endif
                         des Foulées des Forces Armées de Côte d'Ivoire
                     </h1>
@@ -78,14 +78,14 @@
                         </a>
                     </div>
                 @else
-                    <p class="font-mono-tag text-xs md:text-sm font-semibold uppercase tracking-widest text-accent anim-entree">{{ Contenu::texte('accueil.hero_surtitre') }}</p>
-                    <h1 class="font-display font-extrabold text-[1.9rem] min-[400px]:text-[2.1rem] md:text-6xl mt-4 leading-[1.08] tracking-tight anim-entree" style="--delai: 100ms">
+                    <p class="font-mono-tag text-[11px] md:text-sm font-semibold uppercase tracking-widest text-accent anim-entree">{{ Contenu::texte('accueil.hero_surtitre') }}</p>
+                    <h1 class="font-display font-extrabold text-[1.6rem] min-[400px]:text-[1.8rem] md:text-5xl lg:text-6xl mt-3 leading-[1.12] tracking-tight max-w-3xl anim-entree" style="--delai: 100ms">
                         {{ Contenu::texte('accueil.hero_titre') }}
                     </h1>
                     @foreach (Contenu::paragraphes('accueil.hero_texte') as $p)
-                        <p class="text-white/80 mt-5 text-sm md:text-lg max-w-xl leading-relaxed anim-entree" style="--delai: 200ms">{{ $p }}</p>
+                        <p class="text-white/90 mt-4 text-[13px] md:text-lg max-w-xl leading-relaxed line-clamp-4 md:line-clamp-none anim-entree" style="--delai: 200ms">{{ $p }}</p>
                     @endforeach
-                    <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-2 bg-accent text-encre text-sm md:text-base font-bold px-6 py-3 rounded-full mt-7 hover:bg-white transition motion-safe:hover:-translate-y-0.5 anim-entree" style="--delai: 300ms">
+                    <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-2 bg-accent text-encre text-sm md:text-base font-bold px-5 py-2.5 md:px-6 md:py-3 rounded-full mt-5 md:mt-7 [text-shadow:none] hover:bg-white transition motion-safe:hover:-translate-y-0.5 anim-entree" style="--delai: 300ms">
                         {{ Contenu::texte('accueil.hero_bouton') }}
                     </a>
                 @endif
@@ -93,7 +93,7 @@
 
             {{-- Carte : compte à rebours + parcours (édition) --}}
             @if ($edition && ($jours !== null || $this->parcours->isNotEmpty()))
-                <aside class="rounded-3xl bg-white/10 border border-white/15 backdrop-blur-md p-5 md:p-6 anim-entree" style="--delai: 400ms"
+                <aside class="rounded-3xl bg-encre/55 border border-white/15 backdrop-blur-md [text-shadow:none] p-5 md:p-6 anim-entree" style="--delai: 400ms"
                        @if ($edition->date_debut && $jours !== null)
                            x-data="{ fin: {{ $edition->date_debut->getTimestamp() * 1000 }}, j: 0, h: 0, m: 0, s: 0,
                                tic() { const d = Math.max(0, this.fin - Date.now()); this.j = Math.floor(d / 864e5); this.h = Math.floor(d / 36e5) % 24; this.m = Math.floor(d / 6e4) % 60; this.s = Math.floor(d / 1e3) % 60 },
@@ -287,26 +287,28 @@
     {{-- À LA UNE : diapositives de l'admin                                  --}}
     {{-- ================================================================ --}}
     @if ($diapositives->isNotEmpty())
-        <section class="bg-white py-16 md:py-20">
+        <section class="bg-white py-10 md:py-20">
             <div class="max-w-6xl mx-auto px-4">
-                <div class="relative overflow-hidden rounded-[2rem] bg-encre h-[24rem] md:h-[28rem]"
-                     x-data="{ actif: 0, total: {{ $diapositives->count() }}, init() { if (this.total > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => this.actif = (this.actif + 1) % this.total, 7000) } }"
+                <div class="relative overflow-hidden rounded-[1.5rem] md:rounded-[2rem] bg-encre h-[22rem] md:h-[28rem]"
+                     x-data="{ actif: 0, dx: 0, total: {{ $diapositives->count() }}, init() { if (this.total > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => this.actif = (this.actif + 1) % this.total, 7000) } }"
+                     x-on:touchstart.passive="dx = $event.touches[0].clientX"
+                     x-on:touchend="let d = $event.changedTouches[0].clientX - dx; if (Math.abs(d) > 40) actif = (actif + (d < 0 ? 1 : total - 1)) % total"
                      aria-roledescription="carrousel" aria-label="À la une">
                     @foreach ($diapositives as $i => $diapo)
                         <div class="absolute inset-0 transition-opacity duration-700" :class="actif === {{ $i }} ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'" @if ($i) x-cloak @endif>
                             <img loading="lazy" decoding="async" src="{{ Storage::url($diapo->image) }}" alt="{{ $diapo->titre }}" class="absolute inset-0 w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-encre via-encre/50 to-transparent"></div>
-                            <div class="absolute inset-x-0 bottom-0 p-6 md:p-10 text-white max-w-2xl">
-                                @if ($diapo->titre)<p class="font-display font-extrabold text-2xl md:text-4xl leading-tight">{{ $diapo->titre }}</p>@endif
-                                @if ($diapo->sous_titre)<p class="text-white/80 mt-3 text-sm md:text-base">{{ $diapo->sous_titre }}</p>@endif
+                            <div class="absolute inset-0 bg-gradient-to-t from-encre/90 via-encre/30 to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 p-5 pb-10 md:p-10 text-white max-w-2xl">
+                                @if ($diapo->titre)<p class="font-display font-extrabold text-xl md:text-4xl leading-tight line-clamp-3">{{ $diapo->titre }}</p>@endif
+                                @if ($diapo->sous_titre)<p class="text-white/85 mt-2 md:mt-3 text-[13px] md:text-base line-clamp-2">{{ $diapo->sous_titre }}</p>@endif
                                 @if ($diapo->bouton_libelle && $diapo->bouton_lien)
-                                    <a href="{{ $diapo->bouton_lien }}" class="inline-block bg-accent text-encre font-bold text-sm px-6 py-3 rounded-full mt-5 hover:bg-white transition">{{ $diapo->bouton_libelle }}</a>
+                                    <a href="{{ $diapo->bouton_lien }}" class="inline-block bg-accent text-encre font-bold text-sm px-5 py-2.5 md:px-6 md:py-3 rounded-full mt-4 md:mt-5 hover:bg-white transition">{{ $diapo->bouton_libelle }}</a>
                                 @endif
                             </div>
                         </div>
                     @endforeach
                     @if ($diapositives->count() > 1)
-                        <div class="absolute bottom-5 right-6 z-20 flex gap-2">
+                        <div class="absolute bottom-4 right-5 md:bottom-5 md:right-6 z-20 flex gap-2">
                             @foreach ($diapositives as $i => $diapo)
                                 <button type="button" @click="actif = {{ $i }}" aria-label="Diapositive {{ $i + 1 }}" class="h-2 rounded-full transition-all" :class="actif === {{ $i }} ? 'w-8 bg-accent' : 'w-2 bg-white/50'"></button>
                             @endforeach

@@ -38,6 +38,31 @@ document.addEventListener('livewire:init', () => {
     });
 });
 
+// Tap a picture marked data-agrandir (or a picture inside an article) to see it full screen.
+document.addEventListener('click', (e) => {
+    const img = e.target.closest('img[data-agrandir], .article-contenu img');
+    if (!img || img.closest('a')) return;
+
+    const fond = document.createElement('div');
+    fond.className = 'fixed inset-0 z-[80] bg-black/95 flex items-center justify-center p-3 cursor-zoom-out';
+    fond.setAttribute('role', 'dialog');
+    fond.setAttribute('aria-label', 'Photo agrandie');
+    fond.innerHTML = '<button type="button" aria-label="Fermer" class="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/15 text-white text-2xl leading-none">&times;</button>';
+    const grande = document.createElement('img');
+    grande.src = img.currentSrc || img.src;
+    grande.alt = img.alt;
+    grande.className = 'max-w-full max-h-full object-contain rounded-lg';
+    fond.appendChild(grande);
+
+    const fermer = () => { fond.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', echap); };
+    const echap = (ev) => ev.key === 'Escape' && fermer();
+    fond.addEventListener('click', fermer);
+    document.addEventListener('keydown', echap);
+    document.documentElement.style.overflow = 'hidden';
+    document.body.appendChild(fond);
+    fond.querySelector('button').focus();
+});
+
 // Registration form: CNI scan (reading happens on the phone) and progress bar.
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('scanCni', () => ({

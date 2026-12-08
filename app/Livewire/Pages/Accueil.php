@@ -32,7 +32,17 @@ class Accueil extends Component
 
     public function getDiapositivesProperty()
     {
-        return Diapositive::pourAccueil($this->evenementEnCours);
+        // Admin slides, then the articles marked "Dans le carrousel".
+        $articles = Actualite::publiees()->where('dans_carrousel', true)->latest('published_at')->take(5)->get()
+            ->map(fn (Actualite $a) => new Diapositive([
+                'image' => $a->image,
+                'titre' => $a->titre,
+                'sous_titre' => \Illuminate\Support\Str::limit((string) $a->resume, 140),
+                'bouton_libelle' => 'Lire l’article',
+                'bouton_lien' => route('actualites.show', $a->slug),
+            ]));
+
+        return Diapositive::pourAccueil($this->evenementEnCours)->concat($articles)->filter(fn ($d) => $d->image)->values();
     }
 
     public function getParcoursProperty()
@@ -62,7 +72,7 @@ class Accueil extends Component
     public function getActualitesPharesProperty()
     {
         return Actualite::publiees()
-            ->latest('published_at')
+            ->parImportance()
             ->take(3)
             ->get();
     }

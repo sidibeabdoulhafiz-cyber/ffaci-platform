@@ -47,9 +47,6 @@ class EditionsTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('horaires')
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('slug')
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

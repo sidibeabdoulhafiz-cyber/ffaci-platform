@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Journalise;
+use App\Models\Concerns\SlugAutomatique;
 use App\Enums\StatutEdition;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +12,9 @@ use App\Models\Parcours;
 
 class Edition extends Model
 {
-    use Journalise;
+    use Journalise, SlugAutomatique;
+
+    protected string $sourceSlug = 'nom';
 
     protected string $libelleJournal = 'Édition';
 
@@ -50,6 +53,16 @@ class Edition extends Model
         'inscriptions_ouvertes' => 'boolean',
         'cloture_inscriptions_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // Only one edition is shown on the site at a time.
+        static::saved(function (Edition $edition) {
+            if ($edition->est_courante && ($edition->wasChanged('est_courante') || $edition->wasRecentlyCreated)) {
+                static::whereKeyNot($edition->id)->where('est_courante', true)->update(['est_courante' => false]);
+            }
+        });
+    }
 
     public static function courante(): ?self
     {

@@ -3,24 +3,34 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Actualite;
-use Livewire\Attributes\Layout;
 use App\Support\Seo;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 #[Layout('components.layouts.site')]
 class Actualites extends Component
 {
-    use WithPagination;
+    /** Articles shown under the featured one; "Voir plus" adds more. */
+    public int $nombre = 6;
+
+    public function voirPlus(): void
+    {
+        $this->nombre += 6;
+    }
 
     public function render()
     {
-        $actualites = Actualite::query()
-            ->publiees()
-            ->latest('published_at')
-            ->paginate(9);
+        $une = Actualite::publiees()->parImportance()->first();
 
-        return view('livewire.pages.actualites', compact('actualites'))->layoutData([
+        $liste = $une
+            ? Actualite::publiees()->whereKeyNot($une->id)->latest('published_at')->take($this->nombre + 1)->get()
+            : collect();
+
+        return view('livewire.pages.actualites', [
+            'une' => $une,
+            'actualites' => $liste->take($this->nombre),
+            'encore' => $liste->count() > $this->nombre,
+        ])->layoutData([
             'seo' => Seo::page('actualites', 'Actualités', ['Actualités' => Seo::route('actualites')]),
         ]);
     }

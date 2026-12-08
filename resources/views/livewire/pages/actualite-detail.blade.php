@@ -1,5 +1,5 @@
 <div>
-    <article class="max-w-3xl mx-auto px-4 py-10 md:py-14">
+    <article class="max-w-3xl mx-auto px-4 pt-6 pb-10 md:py-14">
         <nav aria-label="Fil d'Ariane" class="text-sm text-gray-500">
             <ol class="flex flex-wrap items-center gap-1.5">
                 <li><a href="{{ route('accueil') }}" class="hover:text-primaire transition">Accueil</a></li>
@@ -8,24 +8,28 @@
             </ol>
         </nav>
 
-        <h1 class="font-display font-extrabold text-3xl md:text-4xl text-primaire mt-5 leading-tight anim-entree">
+        <h1 class="font-display font-extrabold text-[1.6rem] md:text-4xl text-encre mt-4 leading-tight anim-entree">
             {{ $actualite->titre }}
         </h1>
 
         @if ($actualite->resume)
-            <p class="mt-4 text-lg text-gray-600 leading-relaxed anim-entree" style="--delai: 100ms">{{ $actualite->resume }}</p>
+            <p class="mt-3 md:mt-4 text-base md:text-lg text-gray-600 leading-relaxed anim-entree" style="--delai: 100ms">{{ $actualite->resume }}</p>
         @endif
 
-        <div class="mt-6 pb-6 border-b border-gray-200 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between anim-entree" style="--delai: 150ms">
+        @if ($actualite->image)
+            <figure class="mt-6 -mx-4 sm:mx-0">
+                <img fetchpriority="high" src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" data-agrandir
+                     class="w-full max-h-[75vh] object-contain bg-papier sm:rounded-2xl cursor-zoom-in">
+                <figcaption class="px-4 sm:px-0 mt-2 text-xs text-gray-400">Touchez la photo pour l'agrandir</figcaption>
+            </figure>
+        @endif
+
+        <div class="mt-5 pb-5 border-b border-gray-200 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between anim-entree" style="--delai: 150ms">
             <x-meta-actualite :actualite="$actualite" complet />
             <x-partage :url="route('actualites.show', $actualite->slug)" :titre="$actualite->titre" />
         </div>
 
-        @if ($actualite->image)
-            <img fetchpriority="high" src="{{ Storage::url($actualite->image) }}" alt="{{ $actualite->titre }}" class="w-full rounded-2xl mt-8">
-        @endif
-
-        <div class="legal max-w-none text-gray-700 leading-relaxed mt-8">
+        <div class="legal article-contenu max-w-none text-gray-700 leading-relaxed mt-6 md:mt-8 [&_img]:rounded-xl [&_img]:cursor-zoom-in">
             {!! $actualite->contenu !!}
         </div>
 

@@ -46,12 +46,12 @@ class ParametresSite extends Page
                             ->helperText('Aussi utilisée comme résumé dans Google quand une page n\'en a pas.')
                             ->rows(6)
                             ->columnSpanFull(),
-                        FileUpload::make('logo')->image()->disk('public')->directory('site')->imageEditor(),
-                        FileUpload::make('favicon')->label('Icône d\'onglet')->image()->disk('public')->directory('site'),
+                        FileUpload::make('logo')->image()->disk('public')->directory('site')->imageEditor()->imageEditorAspectRatios([null, '1:1']),
+                        FileUpload::make('favicon')->label('Icône d\'onglet')->image()->disk('public')->directory('site')->imageEditor()->imageEditorAspectRatios(['1:1']),
                         FileUpload::make('image_couverture')
                             ->label('Image de couverture COFFACI')
                             ->helperText('Utilisée aussi pour les partages sur les réseaux sociaux. Format paysage conseillé.')
-                            ->image()->disk('public')->directory('site')->imageEditor()
+                            ->image()->disk('public')->directory('site')->imageEditor()->imageEditorAspectRatios(['16:9', '1.91:1', null])
                             ->columnSpanFull(),
                     ]),
                 Section::make('Contact')

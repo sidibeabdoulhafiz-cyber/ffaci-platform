@@ -60,7 +60,7 @@ class PageSeoResource extends Resource
             FileUpload::make('image')
                 ->label('Image de partage (réseaux sociaux, messageries)')
                 ->helperText('Format paysage conseillé : 1200 × 630 pixels. Vide : l\'image de couverture du site est utilisée.')
-                ->image()
+                ->image()->imageEditor()->imageEditorAspectRatios(['1.91:1', null])
                 ->disk('public')
                 ->directory('seo')
                 ->columnSpanFull(),

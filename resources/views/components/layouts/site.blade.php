@@ -135,7 +135,7 @@
     <footer class="text-white mt-auto" style="background-color: var(--encre);">
         <div class="ligne-arrivee"></div>
 
-        <div class="max-w-6xl mx-auto px-4 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid gap-8 md:gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {{-- À propos + réseaux --}}
             <div class="lg:col-span-4">
                 <a href="{{ route('accueil') }}" class="inline-block mb-4 font-display font-bold text-xl">{{ $parametre->nom_plateforme }}</a>
@@ -162,7 +162,7 @@
             {{-- Navigation --}}
             <div class="lg:col-span-2">
                 <p class="font-dossard text-xs uppercase tracking-widest text-white/50 mb-4">Le site</p>
-                <ul class="space-y-2.5 text-sm text-white/80">
+                <ul class="grid grid-cols-2 sm:grid-cols-1 gap-x-6 gap-y-2.5 text-sm text-white/80">
                     @foreach ($navigation as $routeNom => $libelle)
                         <li><a href="{{ route($routeNom) }}" class="hover:text-white transition">{{ $libelle }}</a></li>
                     @endforeach
@@ -171,7 +171,7 @@
             </div>
 
             {{-- Contact --}}
-            <div class="lg:col-span-2">
+            <div class="lg:col-span-3">
                 <p class="font-dossard text-xs uppercase tracking-widest text-white/50 mb-4">Contact</p>
                 <ul class="space-y-2.5 text-sm text-white/80">
                     @if ($parametre->telephone_contact)
@@ -181,14 +181,14 @@
                         <li>WhatsApp : {{ $parametre->whatsapp_contact }}</li>
                     @endif
                     @if ($parametre->email_contact)
-                        <li><a href="mailto:{{ $parametre->email_contact }}" class="hover:text-white transition break-all">{{ $parametre->email_contact }}</a></li>
+                        <li><a href="mailto:{{ $parametre->email_contact }}" class="hover:text-white transition whitespace-nowrap">{{ $parametre->email_contact }}</a></li>
                     @endif
                     <li><a href="{{ route('contact') }}" class="hover:text-white transition">Écrire au comité</a></li>
                 </ul>
             </div>
 
             {{-- Lettre d'information --}}
-            <div class="sm:col-span-2 lg:col-span-4">
+            <div class="sm:col-span-2 lg:col-span-3">
                 <livewire:inscription-newsletter />
             </div>
         </div>

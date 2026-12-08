@@ -43,7 +43,7 @@ class DiapositiveResource extends Resource
             FileUpload::make('image')
                 ->label('Image')
                 ->helperText('Format paysage conseillé (1920 × 1080). Le texte s\'affiche par-dessus, en bas.')
-                ->image()->imageEditor()->maxSize(10240)
+                ->image()->imageEditor()->imageEditorAspectRatios(['16:9', '4:3', null])->maxSize(10240)
                 ->disk('public')->directory('carrousel')
                 ->required()->columnSpanFull(),
             TextInput::make('titre')->label('Titre')->maxLength(120),

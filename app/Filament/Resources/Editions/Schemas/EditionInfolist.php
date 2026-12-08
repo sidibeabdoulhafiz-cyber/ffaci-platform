@@ -15,7 +15,6 @@ class EditionInfolist
                 TextEntry::make('annee')
                     ->numeric(),
                 TextEntry::make('nom'),
-                TextEntry::make('slug'),
                 TextEntry::make('date_debut')
                     ->date(),
                 TextEntry::make('date_fin')

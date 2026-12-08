@@ -28,17 +28,20 @@ class TextesDuSite extends Page
 
     protected static ?string $navigationLabel = 'Textes du site';
 
-    protected static ?string $title = 'Textes et images du site';
+    protected static ?string $title = 'Textes du site';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Contenu du site';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'textes-du-site';
 
     protected string $view = 'filament.pages.parametres-site';
 
     public ?array $data = [];
+
+    /** Crop formats offered by the image editor (null = free). */
+    protected const FORMATS = [null, '16:9', '4:3', '1:1', '3:4'];
 
     /** Page opened first, e.g. ?ecran=accueil (link to a given screen). */
     #[Url]
@@ -49,10 +52,29 @@ class TextesDuSite extends Page
         return str_replace('.', '__', $cle);
     }
 
+    /** Screens of config/contenus.php handled here (photos have their own page). */
+    protected function ecrans(): array
+    {
+        return array_diff_key(config('contenus'), ['photos' => true]);
+    }
+
+    /** @return array<string, array> key => [type, label, default] */
+    private function definitions(): array
+    {
+        $defs = [];
+        foreach ($this->ecrans() as $page) {
+            foreach ($page['sections'] as $champs) {
+                $defs += $champs;
+            }
+        }
+
+        return $defs;
+    }
+
     public function mount(): void
     {
         $etat = [];
-        foreach (Contenu::definitions() as $cle => [$type]) {
+        foreach ($this->definitions() as $cle => [$type]) {
             $valeur = Contenu::valeur($cle);
             $etat[self::champ($cle)] = match ($type) {
                 'liste' => array_map(fn ($v) => ['texte' => $v], (array) $valeur),
@@ -66,11 +88,12 @@ class TextesDuSite extends Page
     public function form(Schema $schema): Schema
     {
         $onglets = [];
-        foreach (config('contenus') as $page) {
+        foreach ($this->ecrans() as $page) {
             $sections = [];
             foreach ($page['sections'] as $titre => $champs) {
                 $sections[] = Section::make($titre)
                     ->collapsible()
+                    ->description($page['descriptions'][$titre] ?? null)
                     ->schema(array_map(
                         fn ($cle) => $this->composant($cle, $champs[$cle]),
                         array_keys($champs)
@@ -78,14 +101,14 @@ class TextesDuSite extends Page
             }
             $onglets[] = Tab::make($page['libelle'])->schema($sections);
         }
-        $actif = array_search($this->ecran, array_keys(config('contenus')), true);
+        $actif = array_search($this->ecran, array_keys($this->ecrans()), true);
 
         return $schema
-            ->components([
-                Tabs::make('pages')->tabs($onglets)
+            ->components(count($onglets) === 1
+                ? $onglets[0]->getChildComponents()
+                : [Tabs::make('pages')->tabs($onglets)
                     ->activeTab($actif === false ? 1 : $actif + 1)
-                    ->persistTabInQueryString(),
-            ])
+                    ->persistTabInQueryString()])
             ->statePath('data');
     }
 
@@ -99,9 +122,13 @@ class TextesDuSite extends Page
             'texte' => TextInput::make($nom)->label($libelle)->maxLength(300),
             'texte_long' => Textarea::make($nom)->label($libelle)->rows(5)
                 ->helperText('Laissez une ligne vide pour commencer un nouveau paragraphe.'),
-            'image' => FileUpload::make($nom)->label($libelle)->image()->disk('public')->directory('site')->imageEditor(),
+            'image' => FileUpload::make($nom)->label($libelle)->image()->disk('public')->directory('site')
+                ->maxSize(8192)->imageEditor()->imageEditorAspectRatios(self::FORMATS)
+                ->helperText('Cliquez sur le crayon d’une photo pour la recadrer ou la faire pivoter.'),
             'images' => FileUpload::make($nom)->label($libelle)->image()->multiple()->reorderable()->appendFiles()
-                ->panelLayout('grid')->maxFiles(15)->maxSize(8192)->imageEditor()
+                ->panelLayout('grid')->maxFiles(15)->maxSize(8192)
+                ->imageEditor()->imageEditorAspectRatios(self::FORMATS)
+                ->helperText('Glissez les photos pour changer l’ordre. Cliquez sur le crayon d’une photo pour la recadrer.')
                 ->disk('public')->directory('site/photos'),
             'liste' => Repeater::make($nom)->label($libelle)
                 ->schema([TextInput::make('texte')->hiddenLabel()->required()])
@@ -126,7 +153,7 @@ class TextesDuSite extends Page
     {
         $etat = $this->form->getState();
 
-        foreach (Contenu::definitions() as $cle => [$type, , $defaut]) {
+        foreach ($this->definitions() as $cle => [$type, , $defaut]) {
             $valeur = $etat[self::champ($cle)] ?? null;
 
             $valeur = match ($type) {
@@ -144,6 +171,6 @@ class TextesDuSite extends Page
             }
         }
 
-        Notification::make()->title('Textes enregistrés')->success()->send();
+        Notification::make()->title('Modifications enregistrées')->success()->send();
     }
 }

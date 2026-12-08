@@ -19,7 +19,7 @@ class PartenaireForm
                 TextInput::make('nom')
                     ->required(),
                 FileUpload::make('logo')
-                    ->image()
+                    ->image()->imageEditor()->imageEditorAspectRatios([null, '1:1', '16:9'])
                     ->disk('public')
                     ->visibility('public')
                     ->directory('partenaires')
