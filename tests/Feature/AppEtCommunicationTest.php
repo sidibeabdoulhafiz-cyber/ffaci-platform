@@ -76,14 +76,10 @@ class AppEtCommunicationTest extends TestCase
         Bus::assertDispatched(EnvoyerNotificationPush::class);
     }
 
-    public function test_edit_button_shows_only_to_signed_in_admins_and_points_to_the_right_screen(): void
+    public function test_public_pages_never_link_to_the_admin(): void
     {
-        $this->get('/a-propos')->assertDontSee('Modifier cette page');
-
         $this->actingAs(User::factory()->create());
-        $this->get('/a-propos')->assertSee('Modifier cette page')
-            ->assertSee('textes-du-site?ecran=a_propos', false);
-        $this->get('/contact')->assertSee('Voir les messages');
+        $this->get('/a-propos')->assertDontSee('Modifier cette page')->assertDontSee('/admin/', false);
     }
 
     public function test_contact_messages_are_kept_and_answered_from_the_admin(): void

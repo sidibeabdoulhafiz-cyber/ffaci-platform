@@ -205,7 +205,6 @@
         </div>
     </footer>
 
-    <x-bouton-admin />
     @unless (request()->routeIs('inscription', 'pwa.hors-ligne'))
         {{-- Not on the registration form: nothing must distract from it. --}}
         <x-notifications-navigateur />

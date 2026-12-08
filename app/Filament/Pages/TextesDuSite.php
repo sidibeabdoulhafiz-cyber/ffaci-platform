@@ -40,7 +40,7 @@ class TextesDuSite extends Page
 
     public ?array $data = [];
 
-    /** Page opened first, e.g. ?ecran=accueil from the "Modifier cette page" button. */
+    /** Page opened first, e.g. ?ecran=accueil (link to a given screen). */
     #[Url]
     public ?string $ecran = null;
 
