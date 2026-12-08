@@ -25,6 +25,7 @@ return [
     'brevo' => [
         'key' => env('BREVO_API_KEY'),
         'list_id' => env('BREVO_LIST_ID'),
+        'webhook_secret' => env('EMAIL_WEBHOOK_SECRET'),
     ],
 
     // WhatsApp Business (Cloud API). Messages to people use pre-approved

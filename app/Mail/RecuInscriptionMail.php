@@ -11,13 +11,20 @@ use App\Support\RecuPdf;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
 
 class RecuInscriptionMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Participant $participant) {}
+    /** @param  int|null  $suiviId  Tracking line, echoed back by the e-mail provider's delivery reports. */
+    public function __construct(public Participant $participant, public ?int $suiviId = null) {}
+
+    public function headers(): Headers
+    {
+        return new Headers(text: $this->suiviId ? ['X-Mailin-custom' => 'envoi:'.$this->suiviId] : []);
+    }
 
     public function envelope(): Envelope
     {

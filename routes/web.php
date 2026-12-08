@@ -63,3 +63,7 @@ Route::delete('/notifications/abonnement', [AbonnementPushController::class, 'su
 Route::get('/{page}', LegalController::class)
     ->whereIn('page', ['mentions-legales', 'confidentialite', 'cookies'])
     ->name('legal');
+
+// Delivery reports from the e-mail provider (secret in the URL).
+Route::post('/webhooks/emails/{secret}', \App\Http\Controllers\RapportEmailController::class)
+    ->middleware('throttle:600,1')->name('webhooks.emails');

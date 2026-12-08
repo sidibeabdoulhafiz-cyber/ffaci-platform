@@ -93,6 +93,7 @@ class InscriptionsEtCommunicationTest extends TestCase
     public function test_receipt_is_emailed_after_registration_and_reachable_by_signed_link(): void
     {
         Mail::fake();
+        config(['mail.default' => 'smtp']);
 
         Livewire::test(FormulaireInscription::class)
             ->set('nom', 'Koné')->set('prenom', 'Awa')->set('whatsapp', '0700000000')->set('email', 'awa@example.test')
@@ -103,7 +104,8 @@ class InscriptionsEtCommunicationTest extends TestCase
             ->assertSee('Rejoindre le groupe WhatsApp');
 
         $p = Participant::first();
-        Mail::assertQueued(RecuInscriptionMail::class, fn ($m) => $m->hasTo('awa@example.test'));
+        Mail::assertSent(RecuInscriptionMail::class, fn ($m) => $m->hasTo('awa@example.test'));
+        $this->assertSame('envoye', \App\Models\EnvoiDestinataire::where('participant_id', Participant::first()->id)->value('statut'));
 
         $this->get($p->urlRecu())->assertOk()->assertSee($p->numero_inscription)->assertSee('noindex', false);
         $this->get('/inscription/recu/'.$p->numero_inscription)->assertForbidden();
@@ -119,7 +121,7 @@ class InscriptionsEtCommunicationTest extends TestCase
         ]);
 
         $p = $this->participant();
-        (new \App\Jobs\EnvoyerRecuInscription($p))->handle(app(WhatsAppService::class));
+        (new \App\Jobs\EnvoyerRecuInscription($p))->handle(app(\App\Services\EnvoiRecus::class));
 
         Http::assertSent(fn ($r) => str_contains($r->url(), '/123/messages')
             && $r['to'] === '2250700000000'

@@ -15,6 +15,12 @@ Artisan::command('inspire', function () {
     ->everyMinute()
     ->withoutOverlapping();
 
+// Finishes sending campaigns when nobody keeps the follow-up page open.
+Schedule::call(function () {
+    $service = app(\App\Services\EnvoiRecus::class);
+    \App\Models\Envoi::whereNull('termine_at')->each(fn ($envoi) => $service->avancer($envoi, 40));
+})->everyMinute()->name('envois')->withoutOverlapping();
+
 // Keep the dashboard activity feed short.
 Schedule::call(fn () => \App\Models\Activite::where('created_at', '<', now()->subDays(90))->delete())->daily();
 
