@@ -1,258 +1,230 @@
 @php
     use App\Models\Contenu;
     $edition = $this->edition;
+    $ouvertes = $this->inscriptionsOuvertes;
     $diapositives = $this->diapositives;
-    $total = 1 + $diapositives->count();
-    // Past-edition photos for the split hero (registrations open); fall back to the edition's own images.
+    // Photos of past editions (admin: Textes du site → Accueil); fall back to the edition's own images.
     $photos = Contenu::liste('accueil.photos')
-        ?: array_values(array_filter([$edition?->image_couverture, $edition?->affiche, $this->parametre->image_couverture]));
+        ?: array_values(array_filter([$edition?->image_couverture, $this->parametre->image_couverture, $edition?->affiche]));
+    $fond = $photos[0] ?? null;
+    $jours = $edition?->date_debut && $edition->date_debut->isFuture() ? (int) ceil(now()->diffInDays($edition->date_debut)) : null;
+    $chiffres = $edition ? array_merge(
+        $this->parcours->isNotEmpty() ? [['valeur' => $this->parcours->count(), 'libelle' => 'Parcours']] : [],
+        Contenu::liste('accueil.chiffres')
+    ) : [];
+    $missions = array_slice(Contenu::liste('accueil.missions'), 0, 3);
+    $defilant = Contenu::liste('accueil.defilant') ?: $this->parcours->pluck('nom')->all();
 @endphp
 <div>
-    @if ($this->inscriptionsOuvertes)
-    {{-- ============================================ --}}
-    {{-- Inscriptions ouvertes : texte à gauche,       --}}
-    {{-- photos des éditions passées à droite.         --}}
-    {{-- ============================================ --}}
-    <section class="relative overflow-hidden bg-papier">
-        <div class="max-w-6xl mx-auto px-4 pt-6 pb-12 md:py-20 grid gap-7 lg:gap-14 {{ $photos ? 'lg:grid-cols-2' : '' }} items-center">
-            <div class="{{ $photos ? '' : 'text-center max-w-3xl mx-auto' }}">
-                <span class="inline-flex items-center gap-2 font-mono-tag text-xs font-semibold uppercase tracking-wider text-primaire bg-white border border-primaire/20 px-4 py-1.5 rounded-full anim-entree">
-                    <span class="relative flex w-2 h-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-accent"></span>
-                        <span class="relative inline-flex rounded-full w-2 h-2 bg-accent"></span>
-                    </span>
-                    Inscriptions ouvertes
-                </span>
+    {{-- ================================================================ --}}
+    {{-- HERO : grande photo, titre à gauche, carte d'inscription à droite --}}
+    {{-- ================================================================ --}}
+    <section class="relative bg-encre text-white overflow-hidden lg:rounded-b-[3rem]">
+        @if (count($photos) > 1)
+            <x-photos-defilantes :photos="array_slice($photos, 0, 4)" eager intervalle="7000" class="!absolute inset-0 !bg-encre" />
+        @elseif ($fond)
+            <img fetchpriority="high" src="{{ Storage::url($fond) }}" alt="" class="absolute inset-0 w-full h-full object-cover">
+        @endif
+        <div class="absolute inset-0 bg-gradient-to-r from-encre via-encre/85 to-encre/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-encre/90 via-transparent to-transparent"></div>
 
-                <h1 class="font-display font-extrabold text-[1.75rem] min-[400px]:text-3xl md:text-5xl lg:text-[3.4rem] mt-4 md:mt-6 leading-[1.1] tracking-tight text-encre anim-entree" style="--delai: 100ms">
-                    @if ($edition->nom)<span class="text-primaire">{{ $edition->nom }} édition</span> des @endif
-                    Foulées des Forces Armées de Côte d'Ivoire
-                </h1>
-
-                @if ($edition->date_debut || $edition->lieu)
-                    <p class="mt-4 md:mt-6 text-gray-700 text-sm md:text-lg anim-entree" style="--delai: 200ms">
-                        <x-date-lieu :date="$edition->date_debut" :lieu="$edition->lieu" :class="$photos ? '' : 'justify-center'" />
-                    </p>
-                @endif
-
-                @if ($edition->theme)
-                    <p class="mt-3 md:mt-4 text-sm md:text-base text-gray-600 italic anim-entree" style="--delai: 250ms">« {{ $edition->theme }} »</p>
-                @endif
-
-                <div class="mt-6 md:mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 {{ $photos ? '' : 'justify-center' }} anim-entree" style="--delai: 300ms">
-                    <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 whitespace-nowrap bg-primaire text-white text-sm md:text-base font-bold px-5 py-3 md:px-7 md:py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce hover:shadow-xl">
-                        Je m'inscris maintenant
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
-                    </a>
-                    <a href="{{ route('programme') }}" class="font-semibold text-encre underline underline-offset-4 decoration-2 decoration-accent hover:text-primaire transition">
-                        Voir le programme
-                    </a>
-                </div>
-
-                @if ($edition->cloture_inscriptions_at)
-                    <p class="mt-6 text-sm text-gray-600 anim-entree" style="--delai: 350ms">
-                        Clôture des inscriptions le {{ $edition->cloture_inscriptions_at->translatedFormat('j F Y à H\hi') }}
-                    </p>
-                @endif
-            </div>
-
-            @if ($photos)
-                @php
-                    // Spread the photos over three frames; each frame cross-fades through its own share.
-                    $cadres = [[], [], []];
-                    foreach ($photos as $n => $photo) { $cadres[$n % 3][] = $photo; }
-                    $cadres = array_values(array_filter($cadres));
-                @endphp
-                <div class="relative order-first lg:order-none anim-entree" style="--delai: 200ms" aria-hidden="true">
-                    @if (count($cadres) === 1)
-                        <x-photos-defilantes :photos="$cadres[0]" eager class="h-48 min-[400px]:h-56 md:h-[26rem] rounded-[2rem] rounded-tr-[5rem] shadow-xl" />
-                    @else
-                        <div class="grid grid-cols-5 grid-rows-2 gap-2.5 md:gap-4 h-48 min-[400px]:h-56 md:h-[28rem]">
-                            <x-photos-defilantes :photos="$cadres[0]" eager class="col-span-3 row-span-2 rounded-3xl md:rounded-[2rem] rounded-bl-[3rem] md:rounded-bl-[5rem] shadow-xl" />
-                            <x-photos-defilantes :photos="$cadres[1]" delai="2000" class="col-span-2 {{ isset($cadres[2]) ? '' : 'row-span-2' }} rounded-3xl md:rounded-[2rem] rounded-tr-[2.5rem] md:rounded-tr-[4rem] shadow-lg" />
-                            @isset($cadres[2])
-                                <x-photos-defilantes :photos="$cadres[2]" delai="4000" class="col-span-2 rounded-3xl md:rounded-[2rem] rounded-br-[2.5rem] md:rounded-br-[4rem] shadow-lg" />
-                            @endisset
-                        </div>
-                    @endif
-                </div>
-            @endif
-        </div>
-    </section>
-
-    @else
-    {{-- ============================================ --}}
-    {{-- Carrousel : la 1re diapositive est le bandeau --}}
-    {{-- (édition en cours ou COFFACI), les suivantes  --}}
-    {{-- se gèrent dans l'admin.                       --}}
-    {{-- ============================================ --}}
-    <section class="relative overflow-hidden bg-encre"
-        aria-roledescription="carrousel" aria-label="À la une"
-        x-data="{
-            actif: 0, total: {{ $total }}, minuterie: null, debutX: null,
-            init() { this.lancer() },
-            lancer() {
-                if (this.total < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                clearInterval(this.minuterie);
-                this.minuterie = setInterval(() => this.suivant(), 7000);
-            },
-            arreter() { clearInterval(this.minuterie) },
-            suivant() { this.actif = (this.actif + 1) % this.total },
-            precedent() { this.actif = (this.actif - 1 + this.total) % this.total },
-            aller(i) { this.actif = i; this.lancer() },
-            toucher(e) { this.debutX = e.touches[0].clientX },
-            relacher(e) {
-                if (this.debutX === null) return;
-                const dx = e.changedTouches[0].clientX - this.debutX;
-                if (Math.abs(dx) > 40) { dx < 0 ? this.suivant() : this.precedent(); this.lancer(); }
-                this.debutX = null;
-            }
-        }"
-        @mouseenter="arreter()" @mouseleave="lancer()" @focusin="arreter()"
-        @touchstart.passive="toucher($event)" @touchend="relacher($event)"
-        @keydown.arrow-right="suivant()" @keydown.arrow-left="precedent()">
-
-        {{-- Diapositive 1 --}}
-        <div class="relative flex items-center min-h-[600px] md:min-h-[640px] transition-opacity duration-700"
-            :class="actif === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'"
-            role="group" aria-roledescription="diapositive" aria-label="1 sur {{ $total }}" :aria-hidden="actif !== 0">
-            @php $fond = $edition?->image_couverture ?: $this->parametre->image_couverture; @endphp
-            @if ($fond)
-                <img fetchpriority="high" src="{{ Storage::url($fond) }}" alt="" class="absolute inset-0 w-full h-full object-cover carrousel-zoom" :class="actif === 0 && 'en-cours'">
-            @else
-                <div class="absolute inset-0 bg-primaire"></div>
-            @endif
-            <div class="absolute inset-0 bg-gradient-to-t from-encre via-encre/70 to-encre/25"></div>
-
-            <div class="relative z-10 max-w-3xl mx-auto px-4 py-24 text-center w-full">
+        <div class="relative max-w-6xl mx-auto px-4 pt-10 pb-12 md:pt-20 md:pb-24 grid lg:grid-cols-[1fr_22rem] gap-8 lg:gap-12 items-center">
+            <div>
                 @if ($edition)
-                    <div class="anim-entree" style="--delai: 100ms">
-                        <span class="inline-flex items-center gap-2 font-mono-tag text-xs font-semibold uppercase tracking-wider text-white border border-white/30 bg-black/25 backdrop-blur px-4 py-1.5 rounded-full">
-                            @if ($this->inscriptionsOuvertes)
-                                <span class="relative flex w-1.5 h-1.5">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-accent"></span>
-                                    <span class="relative inline-flex rounded-full w-1.5 h-1.5 bg-accent"></span>
-                                </span>
-                                Inscriptions ouvertes
-                            @elseif ($edition->estTerminee())
-                                Merci à tous les participants
-                            @else
-                                Inscriptions fermées
-                            @endif
-                        </span>
-                    </div>
+                    <span class="inline-flex items-center gap-2 font-mono-tag text-[11px] md:text-xs font-semibold uppercase tracking-wider bg-white/10 border border-white/20 backdrop-blur px-3.5 py-1.5 rounded-full anim-entree">
+                        @if ($ouvertes)
+                            <span class="relative flex w-2 h-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-accent"></span>
+                                <span class="relative inline-flex rounded-full w-2 h-2 bg-accent"></span>
+                            </span>
+                            Inscriptions ouvertes
+                        @elseif ($edition->estTerminee())
+                            Merci à tous les participants
+                        @else
+                            Inscriptions fermées
+                        @endif
+                    </span>
 
-                    <h1 class="font-display font-extrabold text-4xl md:text-6xl mt-6 leading-tight anim-entree" style="--delai: 200ms">
-                        @if ($edition->nom)<span class="text-accent">{{ $edition->nom }}</span> <span class="text-white">édition des</span>@endif
-                        <span class="text-white">Foulées des Forces Armées de Côte d'Ivoire</span>
+                    <h1 class="font-display font-extrabold text-[1.9rem] min-[400px]:text-[2.1rem] md:text-6xl mt-5 leading-[1.08] tracking-tight anim-entree" style="--delai: 100ms">
+                        @if ($edition->nom)<span class="text-accent">{{ $edition->nom }} édition</span><br class="hidden md:block"> @endif
+                        des Foulées des Forces Armées de Côte d'Ivoire
                     </h1>
 
+                    @if ($edition->theme)
+                        <p class="mt-4 md:mt-6 text-white/75 italic text-sm md:text-lg max-w-xl anim-entree" style="--delai: 200ms">« {{ $edition->theme }} »</p>
+                    @endif
+
                     @if ($edition->date_debut || $edition->lieu)
-                        <p class="text-white/85 mt-6 text-base md:text-lg anim-entree" style="--delai: 300ms">
-                            <x-date-lieu :date="$edition->date_debut" :lieu="$edition->lieu" class="justify-center" />
+                        <p class="mt-4 text-white/90 text-sm md:text-base anim-entree" style="--delai: 250ms">
+                            <x-date-lieu :date="$edition->date_debut" :lieu="$edition->lieu" />
                         </p>
                     @endif
 
-                    <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 anim-entree" style="--delai: 400ms">
-                        @if ($this->inscriptionsOuvertes)
-                            <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-8 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
-                                Je m'inscris maintenant
+                    <div class="mt-7 flex flex-wrap items-center gap-3 anim-entree" style="--delai: 300ms">
+                        @if ($ouvertes)
+                            <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 whitespace-nowrap bg-accent text-encre text-sm md:text-base font-bold pl-5 pr-2 py-2 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
+                                Je m'inscris
+                                <span class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-encre text-white flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                                </span>
                             </a>
-                            <a href="{{ route('programme') }}" class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-full border border-white/40 hover:bg-white/10 transition">
-                                Voir le programme
-                            </a>
-                        @else
-                            @if ($this->parametre->facebook)
-                                <a href="{{ $this->parametre->facebook }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-[#1877F2] text-white font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:shadow-xl">
-                                    <x-icone-reseau nom="facebook" class="w-5 h-5" />
-                                    Suivre l'actualité sur Facebook
-                                </a>
-                            @else
-                                <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-7 py-3.5 rounded-full transition motion-safe:hover:-translate-y-0.5 hover:bg-white hover:shadow-xl">
-                                    Être prévenu de l'ouverture
-                                </a>
-                            @endif
-                            <a href="{{ route('programme') }}" class="inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-full border border-white/40 hover:bg-white/10 transition">
-                                Voir le programme
+                        @elseif ($this->parametre->facebook)
+                            <a href="{{ $this->parametre->facebook }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-[#1877F2] text-white text-sm md:text-base font-bold px-5 py-3 rounded-full transition motion-safe:hover:-translate-y-0.5">
+                                <x-icone-reseau nom="facebook" class="w-5 h-5" /> Suivre l'actualité
                             </a>
                         @endif
+                        <a href="{{ route('programme') }}" class="inline-flex items-center text-sm md:text-base font-semibold px-5 py-3 rounded-full border border-white/30 hover:bg-white/10 transition">
+                            Voir le programme
+                        </a>
                     </div>
                 @else
                     <p class="font-mono-tag text-xs md:text-sm font-semibold uppercase tracking-widest text-accent anim-entree">{{ Contenu::texte('accueil.hero_surtitre') }}</p>
-                    <h1 class="font-display font-extrabold text-4xl md:text-6xl text-white mt-5 leading-tight anim-entree" style="--delai: 100ms">
+                    <h1 class="font-display font-extrabold text-[1.9rem] min-[400px]:text-[2.1rem] md:text-6xl mt-4 leading-[1.08] tracking-tight anim-entree" style="--delai: 100ms">
                         {{ Contenu::texte('accueil.hero_titre') }}
                     </h1>
                     @foreach (Contenu::paragraphes('accueil.hero_texte') as $p)
-                        <p class="text-white/80 mt-6 text-base md:text-lg max-w-2xl mx-auto leading-relaxed anim-entree" style="--delai: 200ms">{{ $p }}</p>
+                        <p class="text-white/80 mt-5 text-sm md:text-lg max-w-xl leading-relaxed anim-entree" style="--delai: 200ms">{{ $p }}</p>
                     @endforeach
-                    <a href="{{ route('a-propos') }}" class="inline-block bg-white text-primaire font-semibold px-8 py-3.5 rounded-full mt-9 hover:bg-accent hover:text-encre transition motion-safe:hover:-translate-y-0.5 anim-entree" style="--delai: 300ms">
+                    <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-2 bg-accent text-encre text-sm md:text-base font-bold px-6 py-3 rounded-full mt-7 hover:bg-white transition motion-safe:hover:-translate-y-0.5 anim-entree" style="--delai: 300ms">
                         {{ Contenu::texte('accueil.hero_bouton') }}
                     </a>
                 @endif
             </div>
-        </div>
 
-        {{-- Diapositives de l'admin --}}
-        @foreach ($diapositives as $i => $diapo)
-            <div x-cloak class="absolute inset-0 flex items-center transition-opacity duration-700"
-                :class="actif === {{ $i + 1 }} ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'"
-                role="group" aria-roledescription="diapositive" aria-label="{{ $i + 2 }} sur {{ $total }}" :aria-hidden="actif !== {{ $i + 1 }}">
-                <img loading="lazy" decoding="async" src="{{ Storage::url($diapo->image) }}" alt="{{ $diapo->titre }}" class="absolute inset-0 w-full h-full object-cover carrousel-zoom" :class="actif === {{ $i + 1 }} && 'en-cours'">
-                <div class="absolute inset-0 bg-gradient-to-t from-encre via-encre/60 to-transparent"></div>
-                <div class="relative z-10 max-w-3xl mx-auto px-4 pt-40 pb-24 text-center w-full self-end">
-                    @if ($diapo->titre)
-                        <p class="font-display font-extrabold text-3xl md:text-5xl text-white leading-tight">{{ $diapo->titre }}</p>
+            {{-- Carte : compte à rebours + parcours (édition) --}}
+            @if ($edition && ($jours !== null || $this->parcours->isNotEmpty()))
+                <aside class="rounded-3xl bg-white/10 border border-white/15 backdrop-blur-md p-5 md:p-6 anim-entree" style="--delai: 400ms"
+                       @if ($edition->date_debut && $jours !== null)
+                           x-data="{ fin: {{ $edition->date_debut->getTimestamp() * 1000 }}, j: 0, h: 0, m: 0, s: 0,
+                               tic() { const d = Math.max(0, this.fin - Date.now()); this.j = Math.floor(d / 864e5); this.h = Math.floor(d / 36e5) % 24; this.m = Math.floor(d / 6e4) % 60; this.s = Math.floor(d / 1e3) % 60 },
+                               init() { this.tic(); setInterval(() => this.tic(), 1000) } }"
+                       @endif>
+                    @if ($jours !== null)
+                        <p class="font-mono-tag text-[11px] uppercase tracking-widest text-white/60">Le départ dans</p>
+                        <div class="mt-3 grid grid-cols-4 gap-2 text-center">
+                            @foreach (['j' => 'jours', 'h' => 'heures', 'm' => 'min', 's' => 'sec'] as $cle => $libelle)
+                                <div class="rounded-2xl bg-encre/60 py-2.5">
+                                    <p class="font-display font-extrabold text-2xl tabular-nums" x-text="String({{ $cle }}).padStart(2, '0')">{{ $cle === 'j' ? $jours : '00' }}</p>
+                                    <p class="text-[10px] uppercase tracking-wide text-white/55">{{ $libelle }}</p>
+                                </div>
+                            @endforeach
+                        </div>
                     @endif
-                    @if ($diapo->sous_titre)
-                        <p class="text-white/85 mt-4 text-base md:text-lg">{{ $diapo->sous_titre }}</p>
+
+                    @if ($this->parcours->isNotEmpty())
+                        <ul class="{{ $jours !== null ? 'mt-5 pt-5 border-t border-white/15' : '' }} space-y-2.5">
+                            @foreach ($this->parcours as $parcours)
+                                <li class="flex items-center gap-3">
+                                    <span class="shrink-0 w-12 h-12 rounded-2xl bg-accent text-encre font-display font-extrabold flex items-center justify-center text-sm">{{ $parcours->distanceAffichee() }}</span>
+                                    <span class="text-sm leading-snug">
+                                        <span class="block font-semibold">{{ $parcours->nom }}</span>
+                                        @if ($public = $parcours->publicAffiche())<span class="block text-white/60 text-xs">{{ $public }}</span>@endif
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
                     @endif
-                    @if ($diapo->bouton_libelle && $diapo->bouton_lien)
-                        <a href="{{ $diapo->bouton_lien }}" class="inline-block bg-accent text-encre font-bold px-8 py-3.5 rounded-full mt-8 hover:bg-white transition motion-safe:hover:-translate-y-0.5">
-                            {{ $diapo->bouton_libelle }}
+
+                    @if ($ouvertes)
+                        <a href="{{ route('inscription') }}" class="mt-5 flex items-center justify-center gap-2 bg-white text-encre font-bold text-sm py-3 rounded-full hover:bg-accent transition">
+                            Réserver ma place
                         </a>
+                        @if ($edition->cloture_inscriptions_at)
+                            <p class="mt-3 text-center text-[11px] text-white/55">Clôture le {{ $edition->cloture_inscriptions_at->translatedFormat('j F Y à H\hi') }}</p>
+                        @endif
                     @endif
-                </div>
-            </div>
-        @endforeach
-
-        @if ($total > 1)
-            <button type="button" @click="precedent(); lancer()" aria-label="Diapositive précédente"
-                class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30 transition">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </button>
-            <button type="button" @click="suivant(); lancer()" aria-label="Diapositive suivante"
-                class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30 transition">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-            <div class="absolute bottom-6 inset-x-0 z-20 flex justify-center gap-2">
-                @for ($i = 0; $i < $total; $i++)
-                    <button type="button" @click="aller({{ $i }})" aria-label="Aller à la diapositive {{ $i + 1 }}"
-                        class="h-2 rounded-full transition-all duration-300"
-                        :class="actif === {{ $i }} ? 'w-8 bg-accent' : 'w-2 bg-white/50 hover:bg-white'"></button>
-                @endfor
-            </div>
-        @endif
+                </aside>
+            @endif
+        </div>
     </section>
+
+    {{-- ================================================================ --}}
+    {{-- POURQUOI PARTICIPER : 3 cartes + chiffres                           --}}
+    {{-- ================================================================ --}}
+    @if ($missions)
+        <section class="bg-white py-16 md:py-24">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="grid lg:grid-cols-2 gap-6 lg:gap-12 items-end mb-10 md:mb-14" data-reveal>
+                    <div>
+                        <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">Pourquoi participer</p>
+                        <h2 class="font-display font-extrabold text-3xl md:text-5xl leading-[1.08] tracking-tight text-encre mt-3">
+                            Le sport au service du <span class="text-primaire">lien Armée-Nation</span>
+                        </h2>
+                    </div>
+                    @foreach (array_slice(Contenu::paragraphes('accueil.presentation_texte'), 0, 1) as $p)
+                        <p class="text-gray-600 leading-relaxed">{{ $p }}</p>
+                    @endforeach
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-5" data-reveal-groupe>
+                    @foreach ($missions as $n => $mission)
+                        @php $photo = $photos[($n + 1) % max(1, count($photos))] ?? null; $vedette = $n === 1; @endphp
+                        <article data-reveal @class([
+                            'relative overflow-hidden rounded-[1.75rem] p-6 md:p-7 flex flex-col min-h-[15rem] md:min-h-[19rem]',
+                            'bg-primaire text-white md:-translate-y-4 shadow-2xl shadow-primaire/25' => $vedette,
+                            'bg-encre text-white' => ! $vedette,
+                        ])>
+                            @if ($photo)
+                                <img loading="lazy" decoding="async" src="{{ Storage::url($photo) }}" alt="" class="absolute inset-0 w-full h-full object-cover {{ $vedette ? 'opacity-25' : 'opacity-40' }}">
+                                <div class="absolute inset-0 bg-gradient-to-t {{ $vedette ? 'from-primaire via-primaire/80' : 'from-encre via-encre/80' }} to-transparent"></div>
+                            @endif
+                            <span class="relative font-mono-tag text-xs text-white/60">0{{ $n + 1 }}</span>
+                            <p class="relative mt-auto font-display font-semibold text-lg leading-snug">{{ $mission }}</p>
+                        </article>
+                    @endforeach
+                </div>
+
+                @if ($chiffres)
+                    <div class="mt-12 md:mt-16 grid grid-cols-2 md:grid-cols-{{ min(4, count($chiffres)) }} gap-y-8 border-t border-gray-200 pt-10" data-reveal-groupe>
+                        @foreach ($chiffres as $chiffre)
+                            <div data-reveal class="px-2 md:border-l first:border-l-0 border-gray-200 md:px-6">
+                                <p class="font-display font-extrabold text-4xl md:text-5xl text-primaire tracking-tight">{{ $chiffre['valeur'] ?? '' }}</p>
+                                <p class="mt-2 text-sm font-semibold text-encre">{{ $chiffre['libelle'] ?? '' }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
     @endif
 
-    {{-- Bandeau défilant : textes libres de l'admin, sinon les parcours (inscriptions ouvertes) --}}
+    {{-- ================================================================ --}}
+    {{-- PARCOURS : bloc sombre                                              --}}
+    {{-- ================================================================ --}}
     @php
-        $defilant = Contenu::liste('accueil.defilant')
-            ?: ($this->inscriptionsOuvertes ? $this->parcours->pluck('nom')->all() : []);
+        $listeParcours = $edition ? $this->parcours : \App\Models\ParcoursModele::where('actif', true)->orderBy('ordre')->get();
     @endphp
+    @if ($listeParcours->isNotEmpty())
+        <section class="relative bg-primaire-fonce text-white py-16 md:py-24 overflow-hidden">
+            <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto px-4">
+                <x-titre-section surtitre="Parcours" :titre="Contenu::texte('accueil.parcours_titre')" clair />
+                <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $listeParcours->count()) }} gap-6 lg:py-3 {{ $listeParcours->count() <= 2 ? 'max-w-3xl mx-auto' : '' }}" data-reveal-groupe>
+                    @foreach ($listeParcours as $parcours)
+                        <x-carte-parcours :parcours="$parcours" :inscription="$edition && $ouvertes" :vedette="false" />
+                    @endforeach
+                </div>
+                <p class="text-center mt-10">
+                    <a href="{{ route('programme') }}" class="inline-flex items-center gap-2 font-semibold border border-white/30 rounded-full px-6 py-3 hover:bg-white hover:text-encre transition">
+                        Tout le programme <span aria-hidden="true">→</span>
+                    </a>
+                </p>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================================================================ --}}
+    {{-- BANDEAU DÉFILANT : grands mots en contour                           --}}
+    {{-- ================================================================ --}}
     @if (Contenu::valeur('accueil.defilant_actif') && $defilant)
-        <div class="bg-primaire-fonce text-white overflow-hidden py-4 select-none" aria-hidden="true">
+        <div class="bg-white overflow-hidden py-8 md:py-12 select-none" aria-hidden="true">
             <div class="defilement flex w-max">
                 @for ($copie = 0; $copie < 2; $copie++)
                     <div class="flex shrink-0 items-center">
                         @for ($r = 0; $r < max(1, (int) ceil(6 / count($defilant))); $r++)
                             @foreach ($defilant as $texte)
-                                <span class="px-6 font-display font-bold text-lg md:text-2xl whitespace-nowrap">{{ $texte }}</span>
-                                @if (Contenu::valeur('accueil.defilant_etoiles'))
-                                    <span class="text-accent text-xl">✳</span>
-                                @else
-                                    <span class="px-4"></span>
-                                @endif
+                                <span class="px-6 md:px-10 font-display font-extrabold uppercase text-4xl md:text-7xl whitespace-nowrap text-transparent [-webkit-text-stroke:1.5px_var(--primaire)] opacity-60">{{ $texte }}</span>
+                                <span class="text-accent text-2xl md:text-4xl">✦</span>
                             @endforeach
                         @endfor
                     </div>
@@ -261,177 +233,179 @@
         </div>
     @endif
 
-    @if ($edition)
-        {{-- Chiffres de l'édition --}}
-        <section class="bg-white py-20">
-            <div class="max-w-5xl mx-auto px-4">
-                <x-titre-section surtitre="Chiffres" :titre="Contenu::texte('accueil.chiffres_titre')" />
-                @php
-                    $chiffres = array_merge(
-                        $this->parcours->isNotEmpty() ? [['valeur' => $this->parcours->count(), 'libelle' => 'Parcours']] : [],
-                        Contenu::liste('accueil.chiffres')
-                    );
-                @endphp
-                <div class="grid grid-cols-2 md:grid-cols-{{ min(4, max(1, count($chiffres))) }} gap-4 md:gap-6" data-reveal-groupe>
-                    @foreach ($chiffres as $n => $chiffre)
-                        <div data-reveal class="rounded-2xl border border-gray-200 bg-papier px-4 py-7 text-center">
-                            <p class="font-display font-extrabold text-4xl {{ $n % 2 ? 'text-primaire' : 'text-accent' }}">{{ $chiffre['valeur'] ?? '' }}</p>
-                            <p class="font-mono-tag text-xs text-gray-500 mt-2 uppercase tracking-wide">{{ $chiffre['libelle'] ?? '' }}</p>
+    {{-- ================================================================ --}}
+    {{-- EN IMAGES : bande de photos                                         --}}
+    {{-- ================================================================ --}}
+    @if (count($photos) >= 3)
+        <section class="bg-papier py-16 md:py-20 overflow-hidden">
+            <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-end justify-between gap-4 mb-8" data-reveal>
+                <div>
+                    <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">En images</p>
+                    <h2 class="font-display font-extrabold text-3xl md:text-4xl tracking-tight text-encre mt-3">Revivez les éditions passées</h2>
+                </div>
+                <a href="{{ route('galerie') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-primaire hover:text-accent transition">Toute la galerie <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 md:px-[max(1rem,calc((100vw-72rem)/2))] pb-4 [scrollbar-width:none]">
+                @foreach (array_slice($photos, 0, 10) as $n => $photo)
+                    <a href="{{ route('galerie') }}" class="snap-start shrink-0 overflow-hidden rounded-3xl {{ $n % 2 ? 'w-56 h-72 md:w-64 md:h-80 mt-6' : 'w-64 h-72 md:w-80 md:h-80' }}">
+                        <img loading="lazy" decoding="async" src="{{ Storage::url($photo) }}" alt="Photo d'une édition passée" class="w-full h-full object-cover transition duration-500 hover:scale-105">
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- ================================================================ --}}
+    {{-- S'INSCRIRE EN 4 ÉTAPES (inscriptions ouvertes)                      --}}
+    {{-- ================================================================ --}}
+    @if ($ouvertes)
+        <section class="relative bg-encre text-white py-16 md:py-24 overflow-hidden">
+            @if ($photos)
+                <img loading="lazy" decoding="async" src="{{ Storage::url($photos[min(2, count($photos) - 1)]) }}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-25">
+            @endif
+            <div class="absolute inset-0 bg-gradient-to-b from-encre/70 to-encre"></div>
+            <div class="relative max-w-6xl mx-auto px-4">
+                <x-titre-section surtitre="Comment ça marche" titre="Votre inscription en 4 étapes" clair />
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" data-reveal-groupe>
+                    @foreach ([
+                        ['Choisissez votre parcours', 'Marche ou course : un parcours pour chacun, selon votre âge et votre forme.'],
+                        ['Remplissez le formulaire', 'Quelques informations en ligne, en deux minutes, depuis votre téléphone.'],
+                        ['Recevez votre code', 'Votre numéro d\'inscription s\'affiche tout de suite, avec votre reçu à télécharger.'],
+                        ['Retirez votre languette', 'Présentez votre code au retrait de la languette, puis rendez-vous au départ.'],
+                    ] as $n => [$titre, $texte])
+                        <li data-reveal class="rounded-3xl bg-white/5 border border-white/10 p-6 backdrop-blur-sm">
+                            <span class="font-display font-extrabold text-4xl text-accent">0{{ $n + 1 }}</span>
+                            <h3 class="font-display font-bold text-lg mt-4">{{ $titre }}</h3>
+                            <p class="text-white/65 text-sm leading-relaxed mt-2">{{ $texte }}</p>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="text-center mt-10">
+                    <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-7 py-3 rounded-full hover:bg-white transition motion-safe:hover:-translate-y-0.5">Je m'inscris</a>
+                </p>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================================================================ --}}
+    {{-- À LA UNE : diapositives de l'admin                                  --}}
+    {{-- ================================================================ --}}
+    @if ($diapositives->isNotEmpty())
+        <section class="bg-white py-16 md:py-20">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="relative overflow-hidden rounded-[2rem] bg-encre h-[24rem] md:h-[28rem]"
+                     x-data="{ actif: 0, total: {{ $diapositives->count() }}, init() { if (this.total > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => this.actif = (this.actif + 1) % this.total, 7000) } }"
+                     aria-roledescription="carrousel" aria-label="À la une">
+                    @foreach ($diapositives as $i => $diapo)
+                        <div class="absolute inset-0 transition-opacity duration-700" :class="actif === {{ $i }} ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'" @if ($i) x-cloak @endif>
+                            <img loading="lazy" decoding="async" src="{{ Storage::url($diapo->image) }}" alt="{{ $diapo->titre }}" class="absolute inset-0 w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-encre via-encre/50 to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 p-6 md:p-10 text-white max-w-2xl">
+                                @if ($diapo->titre)<p class="font-display font-extrabold text-2xl md:text-4xl leading-tight">{{ $diapo->titre }}</p>@endif
+                                @if ($diapo->sous_titre)<p class="text-white/80 mt-3 text-sm md:text-base">{{ $diapo->sous_titre }}</p>@endif
+                                @if ($diapo->bouton_libelle && $diapo->bouton_lien)
+                                    <a href="{{ $diapo->bouton_lien }}" class="inline-block bg-accent text-encre font-bold text-sm px-6 py-3 rounded-full mt-5 hover:bg-white transition">{{ $diapo->bouton_libelle }}</a>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
+                    @if ($diapositives->count() > 1)
+                        <div class="absolute bottom-5 right-6 z-20 flex gap-2">
+                            @foreach ($diapositives as $i => $diapo)
+                                <button type="button" @click="actif = {{ $i }}" aria-label="Diapositive {{ $i + 1 }}" class="h-2 rounded-full transition-all" :class="actif === {{ $i }} ? 'w-8 bg-accent' : 'w-2 bg-white/50'"></button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
         </section>
+    @endif
 
-        {{-- Parcours de l'édition --}}
-        @if ($this->parcours->isNotEmpty())
-            <section class="bg-papier border-y border-gray-200 py-20">
-                <div class="max-w-6xl mx-auto px-4">
-                    <x-titre-section surtitre="Parcours" :titre="Contenu::texte('accueil.parcours_titre')" />
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $this->parcours->count()) }} gap-6 lg:py-3 {{ $this->parcours->count() <= 2 ? 'max-w-3xl mx-auto' : '' }}" data-reveal-groupe>
-                        @foreach ($this->parcours as $parcours)
-                            <x-carte-parcours :parcours="$parcours" :inscription="$this->inscriptionsOuvertes" :vedette="$loop->count > 2 && $loop->index === intdiv($loop->count - 1, 2)" />
-                        @endforeach
+    @if ($edition)
+        {{-- ================================================================ --}}
+        {{-- L'ORGANISATION                                                     --}}
+        {{-- ================================================================ --}}
+        <section class="bg-white py-16 md:py-20">
+            <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+                @if ($edition->affiche)
+                    <div class="rounded-[2rem] overflow-hidden shadow-xl rotate-[-1.5deg]" data-reveal>
+                        <img loading="lazy" decoding="async" src="{{ Storage::url($edition->affiche) }}" alt="Affiche de l'édition {{ $edition->annee }}" class="w-full h-auto">
                     </div>
-                    <p class="text-center mt-8">
-                        <a href="{{ route('programme') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-primaire transition">Tout le programme <span aria-hidden="true">→</span></a>
-                    </p>
-                </div>
-            </section>
-        @endif
-
-        {{-- L'organisation --}}
-        <section class="bg-white py-20">
-            <div class="max-w-6xl mx-auto px-4">
-                <x-titre-section surtitre="L'organisation" titre="Qui porte cette édition" />
-
-                <div class="grid lg:grid-cols-5 gap-10 items-start" data-reveal>
-                    @if ($edition->affiche)
-                        <div class="lg:col-span-2 rounded-2xl overflow-hidden shadow-md border border-gray-200 relative">
-                            <img loading="lazy" decoding="async" src="{{ Storage::url($edition->affiche) }}" alt="Affiche de l'édition {{ $edition->annee }}" class="w-full h-auto">
+                @endif
+                <div class="{{ $edition->affiche ? '' : 'lg:col-span-2 max-w-3xl mx-auto w-full' }}" data-reveal>
+                    <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">L'organisation</p>
+                    <h2 class="font-display font-extrabold text-3xl md:text-4xl tracking-tight text-encre mt-3">Qui porte cette édition</h2>
+                    <dl class="mt-8 space-y-6">
+                        <div class="flex gap-4">
+                            <span class="shrink-0 w-11 h-11 rounded-2xl bg-primaire/10 text-primaire flex items-center justify-center"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"/></svg></span>
+                            <div>
+                                <dt class="font-semibold text-encre">Organisateur</dt>
+                                @foreach (Contenu::paragraphes('accueil.organisateur') as $p)
+                                    <dd class="text-gray-600 text-sm leading-relaxed mt-1">{{ $p }}</dd>
+                                @endforeach
+                            </div>
                         </div>
-                    @endif
-
-                    <div class="{{ $edition->affiche ? 'lg:col-span-3' : 'lg:col-span-5 max-w-3xl mx-auto w-full' }} space-y-4">
-                        <div class="bg-papier rounded-2xl border border-gray-200 p-6">
-                            <p class="font-mono-tag text-xs font-semibold uppercase tracking-widest text-accent mb-2">Organisateur</p>
-                            @foreach (Contenu::paragraphes('accueil.organisateur') as $p)
-                                <p class="font-display font-semibold text-primaire leading-snug">{{ $p }}</p>
-                            @endforeach
-                        </div>
-
                         @if ($edition->parrain)
-                            <div class="bg-papier rounded-2xl border border-gray-200 p-6">
-                                <p class="font-mono-tag text-xs font-semibold uppercase tracking-widest text-accent mb-2">Sous le haut parrainage de</p>
-                                <p class="font-display font-semibold text-primaire">{{ $edition->parrain }}</p>
+                            <div class="flex gap-4">
+                                <span class="shrink-0 w-11 h-11 rounded-2xl bg-accent/15 text-accent flex items-center justify-center"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0"/></svg></span>
+                                <div>
+                                    <dt class="font-semibold text-encre">Sous le haut parrainage de</dt>
+                                    <dd class="text-gray-600 text-sm leading-relaxed mt-1">{{ $edition->parrain }}</dd>
+                                </div>
                             </div>
                         @endif
-
-                        @if ($edition->theme)
-                            <div class="bg-papier rounded-2xl border border-gray-200 p-6">
-                                <p class="font-mono-tag text-xs font-semibold uppercase tracking-widest text-accent mb-2">Thème de l'édition</p>
-                                <p class="font-display font-semibold text-primaire italic">« {{ $edition->theme }} »</p>
-                            </div>
-                        @endif
-
                         @if ($edition->mot_president)
-                            <div class="bg-papier rounded-2xl border border-gray-200 p-6">
-                                <p class="font-mono-tag text-xs font-semibold uppercase tracking-widest text-accent mb-2">Le mot du président</p>
-                                <p class="text-sm text-gray-600 leading-relaxed">{{ $edition->mot_president }}</p>
+                            <div class="flex gap-4">
+                                <span class="shrink-0 w-11 h-11 rounded-2xl bg-primaire/10 text-primaire flex items-center justify-center"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/></svg></span>
+                                <div>
+                                    <dt class="font-semibold text-encre">Le mot du président</dt>
+                                    <dd class="text-gray-600 text-sm leading-relaxed mt-1">{{ $edition->mot_president }}</dd>
+                                </div>
                             </div>
                         @endif
-
-                        <div class="flex flex-wrap items-center gap-3 pt-2">
-                            @if ($this->inscriptionsOuvertes)
-                                <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-primaire text-white font-semibold px-6 py-3 rounded-full text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce hover:shadow-md">
-                                    Je m'inscris
-                                </a>
-                            @endif
-                            <x-partage :url="\App\Support\Seo::absolu('/')" titre="Foulées des Forces Armées de Côte d'Ivoire : rejoins-nous sur la ligne de départ !" />
-                        </div>
+                    </dl>
+                    <div class="flex flex-wrap items-center gap-3 mt-8">
+                        @if ($ouvertes)
+                            <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-primaire text-white font-semibold px-6 py-3 rounded-full text-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-primaire-fonce">Je m'inscris</a>
+                        @endif
+                        <x-partage :url="\App\Support\Seo::absolu('/')" titre="Foulées des Forces Armées de Côte d'Ivoire : rejoins-nous sur la ligne de départ !" />
                     </div>
                 </div>
             </div>
         </section>
     @else
-        {{-- Qui sommes-nous --}}
-        <section class="bg-white py-20">
-            <div class="max-w-5xl mx-auto px-4">
-                <x-titre-section :surtitre="Contenu::texte('accueil.presentation_surtitre')" :titre="Contenu::texte('accueil.presentation_titre')" />
-                <div class="max-w-3xl mx-auto space-y-4 text-gray-600 leading-7 text-center" data-reveal>
-                    @foreach (Contenu::paragraphes('accueil.presentation_texte') as $p)
-                        <p>{{ $p }}</p>
-                    @endforeach
-                    <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-primaire transition">
-                        Lire notre histoire complète <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        {{-- Mission et valeurs --}}
-        <section class="bg-papier border-y border-gray-200 py-20">
-            <div class="max-w-5xl mx-auto px-4">
-                <x-titre-section surtitre="Mission et valeurs" titre="Ce qui nous anime" />
-
-                <div class="grid md:grid-cols-2 gap-6" data-reveal>
-                    <div class="bg-white rounded-2xl border border-gray-200 p-7">
-                        <h3 class="font-display font-bold text-xl text-primaire mb-5">Notre mission</h3>
-                        <ul class="space-y-3">
-                            @foreach (Contenu::liste('accueil.missions') as $mission)
-                                <li class="flex items-start gap-3">
-                                    <span class="flex-shrink-0 mt-1 w-5 h-5 rounded-full flex items-center justify-center bg-primaire">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                                    </span>
-                                    <span class="text-gray-600 leading-6 text-sm">{{ $mission }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                        <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-primaire transition mt-5">
-                            Voir toute la mission <span aria-hidden="true">→</span>
-                        </a>
-                    </div>
-
-                    <div class="bg-white rounded-2xl border border-gray-200 p-7">
-                        <h3 class="font-display font-bold text-xl text-primaire mb-5">Nos valeurs</h3>
-                        <div class="flex flex-wrap gap-2.5">
-                            @foreach (Contenu::liste('coffaci.valeurs') as $valeur)
-                                <span class="dossard font-dossard text-sm uppercase tracking-wide px-4 py-2 rounded-lg text-primaire">{{ $valeur }}</span>
-                            @endforeach
-                        </div>
-                        <h3 class="font-display font-bold text-xl text-primaire mb-3 mt-8">Notre vision</h3>
-                        <p class="text-gray-600 italic leading-7 text-sm">« {{ Contenu::texte('coffaci.vision') }} »</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Parcours types --}}
-        @php $modeles = \App\Models\ParcoursModele::where('actif', true)->orderBy('ordre')->get(); @endphp
-        @if ($modeles->isNotEmpty())
-            <section class="bg-white py-20">
-                <div class="max-w-6xl mx-auto px-4">
-                    <x-titre-section surtitre="Parcours" :titre="Contenu::texte('accueil.parcours_titre')" />
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-{{ min(4, $modeles->count()) }} gap-6 lg:py-3 {{ $modeles->count() <= 2 ? 'max-w-3xl mx-auto' : '' }}" data-reveal-groupe>
-                        @foreach ($modeles as $modele)
-                            <x-carte-parcours :parcours="$modele" :vedette="$loop->count > 2 && $loop->index === intdiv($loop->count - 1, 2)" />
+        {{-- ================================================================ --}}
+        {{-- SANS ÉDITION : valeurs et vision                                   --}}
+        {{-- ================================================================ --}}
+        <section class="bg-white py-16 md:py-20">
+            <div class="max-w-5xl mx-auto px-4 grid md:grid-cols-2 gap-6" data-reveal>
+                <div class="rounded-[1.75rem] bg-papier p-7">
+                    <h2 class="font-display font-bold text-2xl text-primaire">Nos valeurs</h2>
+                    <div class="flex flex-wrap gap-2.5 mt-5">
+                        @foreach (Contenu::liste('coffaci.valeurs') as $valeur)
+                            <span class="dossard font-dossard text-sm uppercase tracking-wide px-4 py-2 rounded-lg text-primaire">{{ $valeur }}</span>
                         @endforeach
                     </div>
                 </div>
-            </section>
-        @endif
+                <div class="rounded-[1.75rem] bg-encre text-white p-7">
+                    <h2 class="font-display font-bold text-2xl">Notre vision</h2>
+                    <p class="text-white/75 italic leading-7 mt-5">« {{ Contenu::texte('coffaci.vision') }} »</p>
+                    <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-white transition mt-6">Lire notre histoire <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </section>
     @endif
 
     {{-- Partenaires --}}
     @if ($edition && $this->partenaires->isNotEmpty())
-        <section class="bg-papier border-y border-gray-200 py-20">
+        <section class="bg-papier py-14 md:py-16">
             <div class="max-w-6xl mx-auto px-4">
-                <x-titre-section surtitre="Partenaires" :titre="Contenu::texte('accueil.partenaires_titre')" />
-                <div class="flex flex-wrap items-center justify-center gap-6" data-reveal>
+                <p class="text-center font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 mb-8">{{ Contenu::texte('accueil.partenaires_titre') }}</p>
+                <div class="flex flex-wrap items-center justify-center gap-4 md:gap-6" data-reveal>
                     @foreach ($this->partenaires as $partenaire)
                         @php $balise = $partenaire->site_web ? 'a' : 'div'; @endphp
                         <{{ $balise }} @if ($partenaire->site_web) href="{{ $partenaire->site_web }}" target="_blank" rel="noopener" @endif
-                            class="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition motion-safe:hover:-translate-y-0.5 p-6 w-40 h-28 md:w-48 md:h-32 flex items-center justify-center">
+                            class="bg-white rounded-2xl p-5 w-32 h-24 md:w-44 md:h-28 flex items-center justify-center grayscale hover:grayscale-0 transition">
                             <img loading="lazy" decoding="async" src="{{ Storage::url($partenaire->logo) }}" alt="{{ $partenaire->nom }}" class="max-h-full max-w-full object-contain">
                         </{{ $balise }}>
                     @endforeach
@@ -440,66 +414,74 @@
         </section>
     @endif
 
-    {{-- Actualités --}}
-    <section class="bg-white py-20">
-        <div class="max-w-6xl mx-auto px-4">
-            <x-titre-section surtitre="Actualités" :titre="Contenu::texte('accueil.actualites_titre')" />
-
-            @if ($this->actualitesPhares->isEmpty())
-                <p class="text-gray-500 text-center py-6">Aucune actualité publiée pour le moment.</p>
-            @else
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" data-reveal-groupe>
-                    @foreach ($this->actualitesPhares as $actualite)
-                        <a href="{{ route('actualites.show', $actualite->slug) }}" data-reveal class="group block bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-lg transition motion-safe:hover:-translate-y-1">
-                            @if ($actualite->image)
-                                <div class="overflow-hidden h-44">
-                                    <img loading="lazy" decoding="async" src="{{ Storage::url($actualite->image) }}" alt="" class="w-full h-full object-cover transition duration-500 motion-safe:group-hover:scale-105">
-                                </div>
-                            @endif
-                            <div class="p-5">
-                                <p class="font-mono-tag text-xs text-gray-500 uppercase mb-2">
-                                    <time datetime="{{ $actualite->published_at?->toIso8601String() }}">{{ $actualite->published_at?->translatedFormat('j F Y') }}</time>
-                                </p>
-                                <h3 class="font-display font-semibold text-lg text-primaire leading-snug group-hover:text-accent transition">{{ $actualite->titre }}</h3>
-                            </div>
-                        </a>
-                    @endforeach
+    {{-- ================================================================ --}}
+    {{-- ACTUALITÉS : une grande + liste                                     --}}
+    {{-- ================================================================ --}}
+    @if ($this->actualitesPhares->isNotEmpty())
+        @php $une = $this->actualitesPhares->first(); $autres = $this->actualitesPhares->slice(1); @endphp
+        <section class="bg-white py-16 md:py-24">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="flex flex-wrap items-end justify-between gap-4 mb-10" data-reveal>
+                    <div>
+                        <p class="font-mono-tag text-xs font-semibold uppercase tracking-[0.2em] text-accent">Actualités</p>
+                        <h2 class="font-display font-extrabold text-3xl md:text-4xl tracking-tight text-encre mt-3">{{ Contenu::texte('accueil.actualites_titre') }}</h2>
+                    </div>
+                    <a href="{{ route('actualites') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-primaire hover:text-accent transition">Toutes les actualités <span aria-hidden="true">→</span></a>
                 </div>
-                <p class="text-center mt-10">
-                    <a href="{{ route('actualites') }}" class="inline-flex items-center gap-2 font-semibold text-primaire border border-primaire/30 rounded-full px-6 py-3 hover:bg-primaire hover:text-white transition">
-                        Toutes les actualités <span aria-hidden="true">→</span>
+                <div class="grid lg:grid-cols-2 gap-6" data-reveal>
+                    <a href="{{ route('actualites.show', $une->slug) }}" class="group block rounded-[1.75rem] overflow-hidden bg-papier">
+                        @if ($une->image)
+                            <div class="overflow-hidden aspect-[16/10]"><img loading="lazy" decoding="async" src="{{ Storage::url($une->image) }}" alt="" class="w-full h-full object-cover transition duration-500 group-hover:scale-105"></div>
+                        @endif
+                        <div class="p-6">
+                            <time class="font-mono-tag text-xs text-gray-500 uppercase" datetime="{{ $une->published_at?->toIso8601String() }}">{{ $une->published_at?->translatedFormat('j F Y') }}</time>
+                            <h3 class="font-display font-bold text-xl md:text-2xl text-encre leading-snug mt-2 group-hover:text-primaire transition">{{ $une->titre }}</h3>
+                        </div>
                     </a>
-                </p>
-            @endif
-        </div>
-    </section>
+                    @if ($autres->isNotEmpty())
+                        <div class="space-y-4">
+                            @foreach ($autres as $actualite)
+                                <a href="{{ route('actualites.show', $actualite->slug) }}" class="group flex gap-4 items-center rounded-2xl p-3 hover:bg-papier transition">
+                                    @if ($actualite->image)
+                                        <img loading="lazy" decoding="async" src="{{ Storage::url($actualite->image) }}" alt="" class="w-28 h-24 md:w-36 md:h-28 rounded-xl object-cover shrink-0">
+                                    @endif
+                                    <div>
+                                        <time class="font-mono-tag text-xs text-gray-500 uppercase" datetime="{{ $actualite->published_at?->toIso8601String() }}">{{ $actualite->published_at?->translatedFormat('j F Y') }}</time>
+                                        <h3 class="font-display font-semibold text-encre leading-snug mt-1 group-hover:text-primaire transition">{{ $actualite->titre }}</h3>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
 
     @if ($this->parametre->facebook)
-        <section class="bg-papier py-14 border-t border-gray-200">
+        <section class="bg-papier py-14">
             <div class="max-w-2xl mx-auto px-4" data-reveal>
                 <x-page-facebook />
             </div>
         </section>
     @endif
 
-    {{-- Slogan --}}
+    {{-- ================================================================ --}}
+    {{-- APPEL FINAL : slogan                                                --}}
+    {{-- ================================================================ --}}
     @php $morceaux = array_map('trim', explode(',', Contenu::texte('coffaci.slogan'))); @endphp
-    <section class="py-20 relative overflow-hidden bg-encre">
-        <div class="ligne-arrivee absolute top-0 left-0 right-0"></div>
-        <div class="max-w-3xl mx-auto px-4 text-center">
-            <p class="text-2xl md:text-4xl font-display font-extrabold leading-tight" data-reveal>
+    <section class="px-4 pb-16 md:pb-20 bg-white">
+        <div class="max-w-6xl mx-auto relative overflow-hidden rounded-[2rem] bg-primaire text-white px-6 py-12 md:px-14 md:py-16 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-accent/30 blur-3xl" aria-hidden="true"></div>
+            <p class="relative text-2xl md:text-4xl font-display font-extrabold leading-tight" data-reveal>
                 @foreach ($morceaux as $n => $morceau)
-                    <span class="{{ ['text-accent', 'text-white', 'text-primaire-clair'][$n % 3] }}">{{ $morceau }}{{ $loop->last ? '' : ',' }}</span>
+                    <span class="{{ $n % 2 ? 'text-accent' : 'text-white' }}">{{ $morceau }}{{ $loop->last ? '' : ',' }}</span>
                 @endforeach
             </p>
-            @if ($this->inscriptionsOuvertes)
-                <a href="{{ route('inscription') }}" class="inline-flex items-center gap-2 bg-accent text-encre font-bold px-8 py-3.5 rounded-full mt-8 transition motion-safe:hover:-translate-y-0.5 hover:bg-white">
-                    Je m'inscris maintenant
-                </a>
+            @if ($ouvertes)
+                <a href="{{ route('inscription') }}" class="relative inline-flex items-center justify-center gap-2 bg-white text-encre font-bold px-7 py-3.5 rounded-full hover:bg-accent transition motion-safe:hover:-translate-y-0.5">Je m'inscris</a>
             @else
-                <a href="{{ route('a-propos') }}" class="inline-flex items-center gap-2 text-white font-bold px-8 py-3.5 rounded-full mt-8 border border-white/30 hover:bg-white/10 transition motion-safe:hover:-translate-y-0.5">
-                    Découvrir le COFFACI
-                </a>
+                <a href="{{ route('a-propos') }}" class="relative inline-flex items-center justify-center gap-2 bg-white text-encre font-bold px-7 py-3.5 rounded-full hover:bg-accent transition">Découvrir le COFFACI</a>
             @endif
         </div>
     </section>
