@@ -1,0 +1,30 @@
+# Root .htaccess of the LWS web space (htdocs/), next to the ffaci-platform/ folder.
+# Every request goes to ffaci-platform/public; the application folder itself
+# (code, .env, logs, composer files) can never be reached from a browser.
+
+Options +FollowSymLinks -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Direct requests to the application folder are refused (403).
+    RewriteCond %{THE_REQUEST} \s/+ffaci-platform(/|\s|\?) [NC]
+    RewriteRule ^ - [F,L]
+
+    RewriteRule ^$ ffaci-platform/public/ [L]
+    RewriteRule ^((?!ffaci-platform/).*)$ ffaci-platform/public/$1 [L]
+</IfModule>
+
+# Hidden files (.env, .git…) are never served.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Security headers.
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=()"
+    Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

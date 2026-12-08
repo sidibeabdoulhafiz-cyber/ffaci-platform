@@ -54,6 +54,12 @@ class Participant extends Model
         return \Illuminate\Support\Facades\URL::signedRoute('inscription.recu', ['participant' => $this->numero_inscription]);
     }
 
+    /** Permanent signed link that downloads the receipt as a PDF file. */
+    public function urlRecuPdf(): string
+    {
+        return \Illuminate\Support\Facades\URL::signedRoute('inscription.recu.pdf', ['participant' => $this->numero_inscription]);
+    }
+
     public function pays(): BelongsTo
     {
         return $this->belongsTo(Pays::class);

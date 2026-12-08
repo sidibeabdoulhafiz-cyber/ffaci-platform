@@ -27,10 +27,17 @@
 
                 <p class="mt-6 text-sm text-gray-600">Présentez ce reçu (ou votre numéro) lors du retrait de votre languette.</p>
 
-                <button type="button" onclick="window.print()"
-                        class="mt-6 w-full bg-primaire text-white font-semibold px-6 py-3 rounded-md text-sm hover:bg-primaire-fonce transition print:hidden">
-                    Imprimer / enregistrer en PDF
-                </button>
+                <div class="mt-6 grid gap-3 sm:grid-cols-2 print:hidden">
+                    <a href="{{ $participant->urlRecuPdf() }}" download
+                       class="inline-flex items-center justify-center gap-2 rounded-full bg-primaire px-6 py-3 text-sm font-bold text-white transition hover:bg-primaire-fonce">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+                        Télécharger le PDF
+                    </a>
+                    <button type="button" onclick="window.print()"
+                            class="rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-encre transition hover:bg-gray-200">
+                        Imprimer
+                    </button>
+                </div>
             </div>
         </div>
 

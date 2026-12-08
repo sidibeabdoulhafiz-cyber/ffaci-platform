@@ -2,45 +2,57 @@
 
     @if ($inscriptionReussie)
         {{-- ============================ --}}
-        {{-- CONFIRMATION                  --}}
+        {{-- CONFIRMATION: the registration code comes first. --}}
         {{-- ============================ --}}
-        <div class="text-center">
-            <div class="w-16 h-16 rounded-full bg-green-50 text-green-600 flex items-center justify-center mx-auto mb-6">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+        <div class="text-center" x-data="{ copie: false, copier() { navigator.clipboard?.writeText(@js($numeroInscription)); this.copie = true; setTimeout(() => this.copie = false, 2000) } }">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-lg shadow-green-600/30 motion-safe:animate-[pop_.4s_ease-out]">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
             </div>
-
-            <h1 class="font-display font-bold text-2xl text-gray-800 mb-2">
-                Inscription confirmée
-            </h1>
-            <p class="text-gray-500 mb-8">
-                Merci {{ $prenom }}, votre inscription à la Foulée FFACI a bien été enregistrée.
+            <h1 class="mt-5 font-display text-2xl font-bold text-encre md:text-3xl">C'est validé, {{ $prenom }} !</h1>
+            <p class="mt-2 text-gray-600">
+                Vous êtes inscrit(e) à la {{ $this->edition?->nom }} édition{{ $parcoursInscrit ? ', '.$parcoursInscrit : '' }}.
             </p>
 
-            <div class="border-2 border-dashed border-accent rounded-lg p-6 bg-accent/10 mb-8">
-                <p class="font-mono-tag text-xs text-gray-500 uppercase mb-2">Votre numéro d'inscription</p>
-                <p class="font-display font-bold text-2xl text-gray-800 tracking-wide">
-                    {{ $numeroInscription }}
-                </p>
+            {{-- Ticket --}}
+            <div class="relative mt-8 overflow-hidden rounded-3xl bg-primaire text-white shadow-2xl shadow-primaire/30">
+                <div class="px-6 pt-7 pb-6">
+                    <p class="font-mono-tag text-xs uppercase tracking-[0.2em] text-white/70">Votre code d'inscription</p>
+                    <p class="mt-3 select-all whitespace-nowrap font-display text-[1.6rem] font-extrabold tracking-wide min-[400px]:text-3xl sm:text-4xl">{{ $numeroInscription }}</p>
+                    <button type="button" @click="copier()"
+                        class="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold transition hover:bg-white/25">
+                        <svg x-show="!copie" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+                        <svg x-show="copie" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span x-text="copie ? 'Code copié' : 'Copier le code'">Copier le code</span>
+                    </button>
+                </div>
+                {{-- Perforation --}}
+                <div class="relative flex items-center" aria-hidden="true">
+                    <span class="absolute -left-3 h-6 w-6 rounded-full bg-papier"></span>
+                    <span class="mx-5 w-full border-t-2 border-dashed border-white/25"></span>
+                    <span class="absolute -right-3 h-6 w-6 rounded-full bg-papier"></span>
+                </div>
+                <div class="px-6 py-5">
+                    @if ($lienRecu)
+                        <a href="{{ $lienRecu }}" download
+                            class="flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-bold text-encre transition hover:brightness-95">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+                            Télécharger mon reçu
+                        </a>
+                    @endif
+                    <p class="mt-3 text-xs text-white/70">Le code vous sera demandé au retrait de votre languette.</p>
+                </div>
             </div>
 
-            <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                Conservez précieusement ce numéro.
-                Vous serez contacté via WhatsApp
-                pour toute information relative à votre participation.
-            </p>
+            <x-groupe-whatsapp class="mt-6 text-left" />
 
-            <x-groupe-whatsapp class="mb-8 text-left" />
+            <div class="mt-8">
+                <p class="text-sm font-semibold text-gray-700">Invitez vos proches à courir avec vous</p>
+                <x-partage :url="route('inscription')"
+                           titre="Je participe aux Foulées des Forces Armées de Côte d'Ivoire ! Inscris-toi aussi :"
+                           class="mt-3 justify-center" />
+            </div>
 
-            <p class="text-sm font-medium text-gray-700 mb-3">Invitez vos proches à courir avec vous</p>
-            <x-partage :url="route('inscription')"
-                       titre="Je participe aux Foulées des Forces Armées de Côte d'Ivoire ! Inscris-toi aussi :"
-                       class="justify-center mb-8" />
-
-            <a href="{{ route('accueil') }}"
-                class="inline-block bg-primaire text-white font-medium px-6 py-3 rounded-md text-sm hover:bg-primaire-fonce transition">
+            <a href="{{ route('accueil') }}" class="mt-8 inline-block text-sm font-semibold text-primaire underline-offset-4 hover:underline">
                 Retour à l'accueil
             </a>
         </div>

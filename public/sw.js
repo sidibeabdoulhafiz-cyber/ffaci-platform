@@ -1,6 +1,6 @@
 // Service worker of the site: works offline for pages already visited, and
 // shows the notifications sent from the admin.
-const VERSION = 'coffaci-v1'
+const VERSION = 'coffaci-v2'
 const HORS_LIGNE = '/hors-ligne'
 
 self.addEventListener('install', (event) => {

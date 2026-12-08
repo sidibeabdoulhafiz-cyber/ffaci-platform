@@ -11,6 +11,7 @@ use App\Models\Pays;
 use App\Support\Seo;
 use App\Support\Telephone;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -33,6 +34,11 @@ class FormulaireInscription extends Component
 
     public bool $inscriptionReussie = false;
     public ?string $numeroInscription = null;
+
+    /** Signed link to the printable receipt, shown after registration. */
+    public ?string $lienRecu = null;
+
+    public ?string $parcoursInscrit = null;
 
     // Set when the browser filled the form from a CNI photo.
     public bool $champsPreRemplis = false;
@@ -260,7 +266,7 @@ class FormulaireInscription extends Component
         }
 
         // Number and e-mail duplicates are refused by the rules above.
-        $participant = Participant::create([
+        $donnees = [
             'edition_id' => $this->edition->id,
             'parcours_id' => $this->parcours_id,
             'pays_id' => $this->pays_id,
@@ -269,15 +275,35 @@ class FormulaireInscription extends Component
             'whatsapp' => $this->whatsappInternational(),
             'sexe' => $this->sexe,
             'email' => filled($this->email) ? mb_strtolower(trim($this->email)) : null,
+            'numero_cni' => filled($this->numero_cni) ? strtoupper(trim($this->numero_cni)) : null,
             'date_naissance' => $this->date_naissance,
             'consentement_at' => now(),
             'accepte_communications' => $this->accepte_communications,
-        ]);
+        ];
+
+        // Two people validating at the same second may get the same registration
+        // number: the unique index refuses the second one, which simply takes the next.
+        for ($essai = 1; ; $essai++) {
+            try {
+                $participant = Participant::create($donnees);
+                break;
+            } catch (UniqueConstraintViolationException $e) {
+                if ($essai >= 5) {
+                    throw $e;
+                }
+                usleep(random_int(50, 200) * 1000);
+            }
+        }
 
         \App\Jobs\EnvoyerRecuInscription::dispatch($participant);
 
         $this->numeroInscription = $participant->numero_inscription;
+        $this->lienRecu = $participant->urlRecuPdf();
+        $this->parcoursInscrit = $participant->parcours?->nom;
         $this->inscriptionReussie = true;
+
+        // The confirmation replaces the form: bring the visitor back to the top.
+        $this->js('window.scrollTo({ top: 0, behavior: "instant" })');
     }
 
     public function render()

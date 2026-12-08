@@ -39,10 +39,29 @@ class Contact extends Component
     {
         return [
             'nom' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'telephone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9 +().-]{6,30}$/'],
+            'email' => ['required', 'max:255', 'email:rfc,strict,filter', 'regex:/@[^@\s]+\.[a-z]{2,}$/i'],
+            'telephone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9 ]{8,18}$/'],
             'sujet' => ['required', 'string', Rule::in($this->sujets())],
-            'message' => ['required', 'string', 'max:2000'],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
+        ];
+    }
+
+    /** Each field is checked as soon as the visitor leaves it. */
+    public function updated(string $champ): void
+    {
+        if (in_array($champ, ['nom', 'email', 'telephone'], true)) {
+            $this->validateOnly($champ);
+        }
+    }
+
+    protected function messages(): array
+    {
+        return [
+            'sujet.required' => 'Choisissez un sujet.',
+            'email.email' => "Cette adresse e-mail n'est pas valide.",
+            'email.regex' => "Cette adresse e-mail n'est pas valide.",
+            'telephone.regex' => "Ce numéro n'est pas valide.",
+            'message.min' => 'Votre message est un peu court (10 caractères minimum).',
         ];
     }
 

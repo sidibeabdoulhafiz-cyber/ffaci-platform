@@ -61,6 +61,8 @@
 
     @if ($parametre->favicon)
         <link rel="icon" href="{{ Storage::url($parametre->favicon) }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-coffaci.svg') }}">
     @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @fluxAppearance
@@ -75,11 +77,9 @@
             x-data="{ defile: false }" @scroll.window.throttle.100ms="defile = window.scrollY > 8" :class="defile && 'shadow-sm'">
         <nav class="max-w-6xl mx-auto px-4 flex items-center justify-between h-16 md:h-20" aria-label="Navigation principale">
             <a href="{{ route('accueil') }}" class="flex items-center gap-2 font-display font-bold text-lg" style="color: var(--encre);">
-                @if ($parametre->logo)
-                    <img src="{{ Storage::url($parametre->logo) }}" alt="{{ $parametre->nom_plateforme }}" class="h-9 w-auto">
-                @else
-                    {{ $parametre->nom_plateforme }}
-                @endif
+                {{-- Logo uploaded in the admin, otherwise the committee's logo shipped with the site. --}}
+                <img src="{{ $parametre->logo ? Storage::url($parametre->logo) : asset('images/logo-coffaci.svg') }}"
+                     alt="{{ $parametre->nom_plateforme }}" class="h-12 md:h-14 w-auto" width="52" height="56">
             </a>
 
             <div class="hidden md:flex items-center gap-8 text-sm font-medium">
@@ -138,11 +138,9 @@
         <div class="max-w-6xl mx-auto px-4 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {{-- À propos + réseaux --}}
             <div class="lg:col-span-4">
-                <a href="{{ route('accueil') }}" class="flex items-center gap-2 font-display font-bold text-xl mb-4">
-                    @if ($parametre->logo)
-                        <img src="{{ Storage::url($parametre->logo) }}" alt="" class="h-9 w-auto bg-white rounded-md p-1" loading="lazy">
-                    @endif
-                    {{ $parametre->nom_plateforme }}
+                <a href="{{ route('accueil') }}" class="inline-flex mb-5 rounded-2xl bg-white p-2.5" aria-label="{{ $parametre->nom_plateforme }}">
+                    <img src="{{ $parametre->logo ? Storage::url($parametre->logo) : asset('images/logo-coffaci.svg') }}"
+                         alt="{{ $parametre->nom_plateforme }}" class="h-16 w-auto" width="60" height="64" loading="lazy">
                 </a>
                 <p class="text-sm text-white/70 leading-relaxed max-w-md">
                     {{ \Illuminate\Support\Str::limit($parametre->description, 220) ?: "Comité d'Organisation des Foulées des Forces Armées de Côte d'Ivoire : le sport au service du lien Armée-Nation." }}

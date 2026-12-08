@@ -144,3 +144,10 @@ body {
     .defilement:hover { animation-play-state: paused; }
 }
 @keyframes coffaci-defilement { to { transform: translateX(-50%); } }
+
+/* Registration confirmed: the check mark pops in. */
+@keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    70% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); }
+}

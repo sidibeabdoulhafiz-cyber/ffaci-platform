@@ -98,6 +98,20 @@ class InscriptionValidationTest extends TestCase
         $this->assertSame(1, Participant::count());
     }
 
+    public function test_receipt_downloads_as_a_pdf_only_with_a_signed_link(): void
+    {
+        $this->formulaire(['whatsapp' => '0700000000'])->call('inscrire')
+            ->assertSee('Télécharger mon reçu')->assertSee('FFACI2027-000001');
+        $participant = Participant::first();
+
+        $reponse = $this->get($participant->urlRecuPdf())->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $reponse->getContent());
+        $this->assertStringContainsString('recu-FFACI2027-000001.pdf', $reponse->headers->get('Content-Disposition'));
+
+        $this->get('/inscription/recu/'.$participant->numero_inscription.'/pdf')->assertForbidden();
+    }
+
     public function test_duplicate_number_is_reported_when_leaving_the_field(): void
     {
         $this->formulaire(['whatsapp' => '0700000000'])->call('inscrire');

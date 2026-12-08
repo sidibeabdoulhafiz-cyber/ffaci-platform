@@ -49,6 +49,8 @@ Route::get('/communication/desinscription', [NewsletterController::class, 'desin
 // Registration receipt (signed link sent by e-mail / WhatsApp).
 Route::get('/inscription/recu/{participant:numero_inscription}', RecuController::class)
     ->middleware('signed')->name('inscription.recu');
+Route::get('/inscription/recu/{participant:numero_inscription}/pdf', [RecuController::class, 'pdf'])
+    ->middleware(['signed', 'throttle:20,1'])->name('inscription.recu.pdf');
 
 // Installable app and browser notifications.
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');

@@ -1,0 +1,6 @@
+# Second safety net: copy to ffaci-platform/.htaccess on the server.
+# Refuses everything in the application folder except the public/ subfolder.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?!public/) - [F,L]
+</IfModule>
