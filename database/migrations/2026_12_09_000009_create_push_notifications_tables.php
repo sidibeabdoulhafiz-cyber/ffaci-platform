@@ -11,7 +11,10 @@ return new class extends Migration
         // Browsers that accepted the site's notifications.
         Schema::create('abonnements_push', function (Blueprint $table) {
             $table->id();
-            $table->string('endpoint', 500)->unique();
+            // Long address: uniqueness is kept on its fixed-length hash so the
+            // index fits older MySQL key-length limits.
+            $table->text('endpoint');
+            $table->char('endpoint_hash', 64)->unique();
             $table->string('cle_p256dh');
             $table->string('cle_auth');
             $table->string('appareil', 120)->nullable();

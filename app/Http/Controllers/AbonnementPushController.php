@@ -18,8 +18,9 @@ class AbonnementPushController extends Controller
         ]);
 
         AbonnementPush::updateOrCreate(
-            ['endpoint' => $donnees['endpoint']],
+            ['endpoint_hash' => AbonnementPush::empreinte($donnees['endpoint'])],
             [
+                'endpoint' => $donnees['endpoint'],
                 'cle_p256dh' => $donnees['keys']['p256dh'],
                 'cle_auth' => $donnees['keys']['auth'],
                 'appareil' => mb_strimwidth((string) $request->userAgent(), 0, 120),
@@ -32,7 +33,7 @@ class AbonnementPushController extends Controller
     public function supprimer(Request $request): JsonResponse
     {
         $request->validate(['endpoint' => ['required', 'string', 'max:500']]);
-        AbonnementPush::where('endpoint', $request->input('endpoint'))->delete();
+        AbonnementPush::pourEndpoint($request->input('endpoint'))->delete();
 
         return response()->json(['ok' => true]);
     }

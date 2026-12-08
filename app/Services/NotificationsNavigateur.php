@@ -63,7 +63,7 @@ class NotificationsNavigateur
                 $echecs++;
                 // The visitor revoked the permission or the browser dropped it.
                 if ($rapport->isSubscriptionExpired()) {
-                    AbonnementPush::where('endpoint', $rapport->getEndpoint())->delete();
+                    AbonnementPush::pourEndpoint($rapport->getEndpoint())->delete();
                 }
             }
         });
